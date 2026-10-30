@@ -1,12 +1,12 @@
 % Project check-in, Oct. 30, 2026 -- English one-page summary.
-\documentclass[11pt]{article}
-\usepackage[letterpaper,margin=0.72in]{geometry}
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=0.68in]{geometry}
 \usepackage{enumitem,amsmath,hyperref,xcolor,booktabs}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \setlist{nosep,leftmargin=1.4em}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt}
+\setlength{\parskip}{4pt}
 \newcommand{\sect}[1]{{\large\bfseries #1}\par}
 \hypersetup{colorlinks,urlcolor=blue!60!black}
 \pagestyle{empty}
@@ -33,25 +33,28 @@ A higher score indicates that the text is more likely to be a member. The paper 
 \end{enumerate}
 
 \sect{3. Official-code execution check}
-We ran the authors' unchanged code with Pythia-2.8B as the target and Pythia-70M as the reference on every WikiMIA length. The same model, reference, inputs, and scoring convention were then used in our implementation. Despite running locally on Apple Silicon/MPS with Python 3.11 rather than the authors' environment, the Min-K\% ($k=20$) AUC values agree closely:
+We cloned the authors' official repository into our project as an unchanged Git submodule and ran it locally with Pythia-2.8B as the target and Pythia-70M as the reference. The paper does not identify the WikiMIA length used for its Pythia-2.8B column; among the four official-code reruns, WM-128 is the closest match. Despite the different local environment (Apple Silicon/MPS, Python 3.11), its AUC values remain close to the paper:
 
 {\centering\small
-\begin{tabular}{lcccc}\toprule
-Min-K\% AUC & WM-32 & WM-64 & WM-128 & WM-256 \\\midrule
-Authors' code, rerun & 0.617 & 0.612 & 0.669 & 0.700 \\
-Our implementation & 0.617 & 0.612 & 0.669 & 0.701 \\\bottomrule
+\begin{tabular}{lccc}\toprule
+AUC, Pythia-2.8B & Paper Table 1 & Official code, local WM-128 & Difference \\\midrule
+PPL (loss) & 0.610 & 0.628 & +0.018 \\
+Zlib & 0.650 & 0.650 & $<0.001$ \\
+Lowercase & 0.590 & 0.595 & +0.005 \\
+Smaller reference LM & 0.600 & 0.596 & -0.004 \\
+Min-K\% ($k=20$) & 0.670 & 0.669 & -0.001 \\\bottomrule
 \end{tabular}\par}
-\noindent\footnotesize The paper reports 0.67 AUC for Pythia-2.8B in Table 1 without identifying the length bucket; our WM-128 rerun gives 0.669.\normalsize
+\noindent\footnotesize This comparison shows that the cloned official implementation starts from essentially the same experimental baseline as the paper; it is not a separate reimplementation.\normalsize
 
 \sect{4. Draft alternative hypotheses}
-\textbf{H1 -- temporal distribution shift.} WikiMIA changes both membership and time. Min-K\% Prob may detect unfamiliar dates, entities, or topics rather than membership itself. A same-source, same-time member/non-member comparison would help separate these effects.
+\textbf{H1 -- temporal distribution shift.} WikiMIA changes both membership and time. Min-K\% Prob may detect unfamiliar dates, entities, or topics rather than membership itself.
 
-\textbf{H2 -- familiarity rather than verbatim exposure.} A high score may indicate familiarity with the content or phrasing, not exposure to the exact text. Comparing exact members, paraphrases, and topic-matched non-members could test this distinction.
+\textbf{H2 -- familiarity rather than verbatim exposure.} A high score may indicate familiarity with the content or phrasing, not exposure to the exact text.
 
 \sect{5. Code status}
-We located and set up the authors' official repository as an unchanged Git submodule and ran its Pythia-2.8B WikiMIA experiment for all four text lengths. We also prepared a reproducible Python environment and a local implementation for checking the official token scores.
+The authors' official repository is included unchanged in our project, and its Pythia-2.8B WikiMIA experiment has been run locally for all four text lengths. The saved outputs provide the execution record used in the table above.
 
 \textbf{Repository:} \href{https://github.com/KyungminYu/CSCI-567-Machine-Learning-Project}{github.com/KyungminYu/CSCI-567-Machine-Learning-Project}\\
-\textbf{Locations:} \texttt{third\_party/detect-pretrain-code} (official), \texttt{src/mia} (local)\\
-\textbf{Commands:} \texttt{make setup}, \texttt{make official}, \texttt{make test}
+\textbf{Official code:} \texttt{third\_party/detect-pretrain-code}\\
+\textbf{Commands:} \texttt{make setup}, \texttt{make official}
 \end{document}
