@@ -1,0 +1,77 @@
+% 프로젝트 체크인 ver 10/30 (report/1030_checkin/working/ 고정 사본) -- 한국어. XeLaTeX로 컴파일 (Overleaf: Menu > Compiler > XeLaTeX).
+\documentclass[9pt]{extarticle}
+\usepackage[letterpaper,margin=0.5in,top=0.3in,bottom=0.3in]{geometry}
+\usepackage{booktabs,multirow,xcolor,enumitem,amsmath,hyperref}
+\usepackage{kotex}
+\setlist{nosep,leftmargin=1.2em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\linespread{1.05}
+\newcommand{\sect}[1]{{\large\bfseries #1}\par}
+\newcommand{\best}[1]{\textbf{#1}}
+\hypersetup{colorlinks,urlcolor=blue!60!black}
+
+\pagestyle{empty}
+\begin{document}
+{\Large\bfseries 체크인: LLM 사전학습 데이터 탐지 (Min-K\% Prob)}\hfill ver 10/30 \quad 2026년 10월 30일\\
+Yelyn Yoo, Seunghyoun Byoun, Kyungmin Yu, Hyewoen Kim \quad|\quad
+Shi et al., ICLR 2024 (\href{https://arxiv.org/abs/2310.16789}{arXiv:2310.16789}) \quad|\quad CSCI 567\\
+\textbf{코드:} \textcolor{red}{[GitHub URL --- TODO]} \quad \texttt{src/mia/} (자체 구현) \quad \texttt{third\_party/detect-pretrain-code} (공식, 수정 없음) \quad \texttt{make official / wikimia / blind / h1-yearmask}
+
+\sect{1. 핵심 주장}
+사전학습 코퍼스, 참조 모델, 추가 학습 없이도, 텍스트에서 확률이 가장 낮은 $k\%$ 토큰들의 평균 로그확률(Min-K\% Prob)만으로
+그 텍스트가 LLM의 사전학습 데이터에 포함되었는지 판별할 수 있다. 본 적 없는 텍스트일수록 확률이 매우 낮은 ``outlier'' 토큰을 포함하기 쉽기 때문이다.
+
+\sect{2. 방법과 논문의 주요 실험}
+\textbf{점수.} $\text{Min-K\%}(x)=\frac{1}{|S_k|}\sum_{x_i\in S_k}\log p_\theta(x_i\mid x_{<i})$, $S_k$는 로그확률이 가장 낮은 $k\%$ 토큰 집합.
+점수가 임계값보다 크면 ``member''로 판정 ($k{=}20$, LLaMA에서 선택). 평가지표는 AUC, TPR@5\%FPR.
+\begin{enumerate}
+  \item \textbf{WikiMIA 벤치마크.} member: 2017년 이전 위키피디아 사건 문서, non-member: 2023년 이후 사건(모델 학습 이후).
+        길이 32/64/128/256 단어, 원문/패러프레이즈 버전.
+  \item \textbf{주 실험.} Pythia-2.8B, NeoX-20B, LLaMA-30B/65B, OPT-66B에서 PPL, Zlib, Lowercase, Smaller-Ref, Neighbor와 비교.
+        Min-K\% 평균 AUC 0.72 vs.\ 최고 베이스라인(PPL) 0.67 (``+7.4\%''). 모델이 클수록, 텍스트가 길수록 탐지가 쉬움.
+  \item \textbf{사례 연구.} GPT-3의 저작권 도서 탐지(BookMIA), LLaMA-7B continual pretraining에 주입한 벤치마크 오염 탐지
+        (BoolQ, IMDB 등; AUC 0.86), ``unlearning''된 Harry Potter 모델 감사.
+\end{enumerate}
+
+\sect{3. 재현 진행 상황}
+\textbf{코드.} 공식 repo(git submodule, 수정 없음)와 자체 재구현(토큰 통계 1회 계산 $\rightarrow$ 모든 공격; 부트스트랩 CI 포함 AUC, TPR@5\%FPR)을
+명령 하나로 재현 가능한 환경(Python 3.11; MPS/CUDA/CPU)에 구축했고, 자체 scorer가 공식 코드의 토큰별 로그확률과 일치하는지 단위 테스트로 검증한다.
+대상 모델: 논문 모델 중 우리 하드웨어에서 돌릴 수 있는 유일한 공개 모델인 Pythia(2020년 Pile로 학습).
+
+\input{tab_repro}
+\textbf{결과.} (i) 자체 구현은 모든 길이에서 공식 코드와 AUC 0.005 이내로 일치한다.
+(ii) 논문의 Pythia-2.8B 수치는 우리 WikiMIA-128 결과와 가장 잘 맞는다(다섯 방법 모두 0.02 이내). 논문에는 길이가 명시되어 있지 않다.
+(iii) 모델 크기와 텍스트 길이에 따른 경향은 재현된다. (iv) 차이는 작다: paired bootstrap에서 Min-K\%가 PPL을 유의하게 이기는 것은
+길이 64, 128뿐이고($\Delta$AUC $=+0.03$, $+0.04$; 95\% CI가 0을 포함하지 않음), Zlib은 한 번도 유의하게 이기지 못한다.
+
+\sect{4. 대안 가설}
+\textbf{H1 (membership이 아니라 시간에 따른 분포 이동).} WikiMIA의 member와 non-member는 membership뿐 아니라 \emph{시기}(2017년 이전 vs.\ 2023년 이후)가 다르다.
+2023년 이후 텍스트에는 2023년 이전 모델이라면 \emph{어떤} 모델이든 낯설어할 새 개체명, 날짜, 주제가 들어 있다.
+따라서 Min-K\%는 ``학습한 텍스트''가 아니라 ``미래에 관한 텍스트''를 탐지하고 있을 수 있다.
+예측: 모델 없이도 레이블을 맞힐 수 있어야 하고, member와 non-member가 같은 분포에서 나온 split에서는 신호가 약해져야 한다.
+
+\textbf{예비 결과.} 모델을 전혀 쓰지 않는 분류기(5-fold out-of-fold)가 어떤 LLM 기반 공격보다도 WikiMIA를 훨씬 잘 구분한다.
+``텍스트에 등장하는 가장 최근 연도''라는 규칙 하나만으로도 AUC $\geq$0.93이다.
+모든 연도를 가려도 TF-IDF 분류기는 주제 단어만으로 AUC 0.70--0.86을 얻는다. 연도를 가리면 Min-K\% 자체도 떨어지므로(길이 32에서 0.62$\rightarrow$0.55) 신호의 일부는 날짜 단서다.
+
+\input{tab_blind}
+
+\textbf{H2 (그대로 본 적이 있는지가 아니라 익숙한 내용인지).} 높은 점수는 정확히 그 텍스트를 학습했기 때문이 아니라 \emph{내용}이 익숙하기 때문(잘 알려진 사실,
+흔한 표현)일 수 있다. 논문 Table 1에서 패러프레이즈된 member도 AUC가 거의 그대로인 것은 H2와 부합한다.
+
+\sect{5. 계획한 실험 (11/20 초안까지)}
+\begin{enumerate}
+  \item \textbf{같은 분포 대조군:} Pythia에 대해 Pile train vs.\ Pile test split(MIMIR; Duan et al., 2024). 시기와 출처가 같으므로,
+        H1이 맞다면 Min-K\%가 chance 수준으로 떨어져야 한다.
+  \item \textbf{단서 제거:} 연도 마스킹(완료, 위 표)을 날짜, 개체명, 주제를 맞춘 쌍으로 확장. Min-K\%의 AUC 중 얼마가 남는지 측정.
+  \item \textbf{통제된 주입:} 작은 Pythia를 2023년 이후 텍스트 일부로 continual pretraining하여 membership을 정확히 알고 시기는 고정한 상태에서
+        Min-K\%, Min-K\%++, blind 베이스라인 비교.
+  \item \textbf{H2:} non-member를 흔한 표현으로 패러프레이즈했을 때 false positive가 늘어나는지 확인.
+\end{enumerate}
+
+\sect{6. TA에게 질문}
+벤치마크 confound를 보이는 ``부정적'' 결과를 핵심 결과로 삼아도 되는가?\; MIMIR + 통제된 주입이 4페이지 보고서 범위로 적절한가?\;
+논문 Table 1이 어떤 길이 bucket인지 명시되어 있지 않은데, 네 길이를 모두 보고해야 하는가?
+
+\end{document}
