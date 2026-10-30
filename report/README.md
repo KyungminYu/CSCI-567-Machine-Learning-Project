@@ -12,11 +12,14 @@ report/
     │   ├── make_tables.py
     │   └── tab_repro.tex, tab_blind.tex
 │   ├── submit_v1030/         10/30에 가져갈 간결한 1페이지 고정본
-│   │   └── checkin_{en,ko}_v1030.tex / .pdf
+│   │   └── checkin_{en,ko}_v1030.pdf
 │   └── overleaf_v1030.zip    Overleaf 업로드용: submit_v1030 + proposal + latexmkrc(XeLaTeX), 평평한 구조
 └── 1120_draft/               11/20 보고서 리뷰: 전체 초안, 실험 설계, 예비 결과
     └── report_draft.md       TA 피드백 이후 채울 보고서 골격 (현재 TBD만 작성)
 ```
+
+최종 체크인 TeX 원본은 `docs/1030_checkin/checkin_{en,ko}_v1030.tex`에 있다.
+원격 저장소의 초기 Overleaf import 파일은 이력 보존을 위해 `docs/1030_checkin/legacy/`에 정리했다.
 
 Overleaf는 `\input`을 프로젝트 루트 기준으로 찾으므로 zip 안은 하위 폴더 없이 평평하게 둔다.
 
@@ -31,7 +34,7 @@ Overleaf는 `\input`을 프로젝트 루트 기준으로 찾으므로 zip 안은
 
 ```bash
 python report/1030_checkin/working/make_tables.py        # 표 갱신 (작업본만)
-cd report/1030_checkin/submit_v1030 && latexmk -xelatex checkin_en_v1030.tex checkin_ko_v1030.tex
+cd docs/1030_checkin && latexmk -xelatex checkin_en_v1030.tex checkin_ko_v1030.tex
 ```
 
 국문판은 XeLaTeX 필요 (Overleaf: Menu > Compiler > XeLaTeX).
