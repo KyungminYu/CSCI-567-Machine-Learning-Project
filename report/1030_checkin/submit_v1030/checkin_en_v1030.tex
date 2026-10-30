@@ -1,7 +1,7 @@
 % Project check-in, Oct. 30, 2026 -- English one-page summary.
 \documentclass[11pt]{article}
 \usepackage[letterpaper,margin=0.72in]{geometry}
-\usepackage{enumitem,amsmath,hyperref,xcolor}
+\usepackage{enumitem,amsmath,hyperref,xcolor,booktabs}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \setlist{nosep,leftmargin=1.4em}
@@ -14,6 +14,7 @@
 {\Large\bfseries Project Check-in: Detecting Pretraining Data from LLMs}\hfill Oct. 30, 2026\\
 Yelyn Yoo, Seunghyoun Byoun, Kyungmin Yu, Hyewoen Kim \quad|\quad CSCI 567\\
 Shi et al., ICLR 2024 (\href{https://arxiv.org/abs/2310.16789}{arXiv:2310.16789})
+\vspace{0.55em}
 
 \sect{1. Central claim}
 Without access to the pretraining corpus, a reference model, or additional training, Min-K\% Prob can determine whether a text appeared in an LLM's pretraining data by averaging the log-probabilities of its $k\%$ least likely tokens; unseen text is expected to contain more low-probability outlier tokens.
@@ -30,12 +31,23 @@ A higher score indicates that the text is more likely to be a member. The paper 
   \item \textbf{Case studies:} Copyrighted books, deliberately contaminated downstream examples, and auditing of an unlearned Harry Potter model.
 \end{enumerate}
 
-\sect{3. Draft alternative hypotheses}
+\sect{3. Official-code execution check}
+We ran the authors' unchanged code with Pythia-2.8B as the target and Pythia-70M as the reference on every WikiMIA length. The same model, reference, inputs, and scoring convention were then used in our implementation. Despite running locally on Apple Silicon/MPS with Python 3.11 rather than the authors' environment, the Min-K\% ($k=20$) AUC values agree closely:
+
+{\centering\small
+\begin{tabular}{lcccc}\toprule
+Min-K\% AUC & WM-32 & WM-64 & WM-128 & WM-256 \\\midrule
+Authors' code, rerun & 0.617 & 0.612 & 0.669 & 0.700 \\
+Our implementation & 0.617 & 0.612 & 0.669 & 0.701 \\\bottomrule
+\end{tabular}\par}
+\noindent\footnotesize The paper reports 0.67 AUC for Pythia-2.8B in Table 1 without identifying the length bucket; our WM-128 rerun gives 0.669.\normalsize
+
+\sect{4. Draft alternative hypotheses}
 \textbf{H1 -- temporal distribution shift.} WikiMIA changes both membership and time. Min-K\% Prob may detect unfamiliar dates, entities, or topics rather than membership itself. A same-source, same-time member/non-member comparison would help separate these effects.
 
 \textbf{H2 -- familiarity rather than verbatim exposure.} A high score may indicate familiarity with the content or phrasing, not exposure to the exact text. Comparing exact members, paraphrases, and topic-matched non-members could test this distinction.
 
-\sect{4. Code status}
+\sect{5. Code status}
 We located and set up the authors' official repository as an unchanged Git submodule and ran its Pythia-2.8B WikiMIA experiment for all four text lengths. We also prepared a reproducible Python environment and a local implementation for checking the official token scores.
 
 \textbf{Repository:} \href{https://github.com/KyungminYu/CSCI-567-Machine-Learning-Project}{github.com/KyungminYu/CSCI-567-Machine-Learning-Project}\\

@@ -1,7 +1,7 @@
 % 프로젝트 체크인, 2026년 10월 30일 -- 한국어 1페이지 요약.
 \documentclass[11pt]{article}
 \usepackage[letterpaper,margin=0.72in]{geometry}
-\usepackage{enumitem,amsmath,hyperref,xcolor}
+\usepackage{enumitem,amsmath,hyperref,xcolor,booktabs}
 \usepackage{kotex}
 \setlist{nosep,leftmargin=1.4em}
 \setlength{\parindent}{0pt}
@@ -13,6 +13,7 @@
 {\Large\bfseries 프로젝트 체크인: LLM 사전학습 데이터 탐지}\hfill 2026년 10월 30일\\
 Yelyn Yoo, Seunghyoun Byoun, Kyungmin Yu, Hyewoen Kim \quad|\quad CSCI 567\\
 Shi et al., ICLR 2024 (\href{https://arxiv.org/abs/2310.16789}{arXiv:2310.16789})
+\vspace{0.55em}
 
 \sect{1. 핵심 주장}
 사전학습 코퍼스, 참조 모델, 추가 학습 없이도 확률이 가장 낮은 $k\%$ 토큰의 평균 로그확률을 계산하는 Min-K\% Prob로 텍스트가 LLM의 사전학습 데이터에 포함되었는지 판별할 수 있다. 본 적 없는 텍스트일수록 확률이 매우 낮은 outlier 토큰을 포함하기 쉽다는 것이 핵심 가설이다.
@@ -29,12 +30,23 @@ Shi et al., ICLR 2024 (\href{https://arxiv.org/abs/2310.16789}{arXiv:2310.16789}
   \item \textbf{사례 연구:} 저작권 도서, 의도적으로 오염시킨 downstream example, unlearning된 Harry Potter 모델 감사에 적용한다.
 \end{enumerate}
 
-\sect{3. 대안 가설 초안}
+\sect{3. 공식 코드 실행 확인}
+저자 코드를 수정하지 않고 target Pythia-2.8B, reference Pythia-70M으로 모든 WikiMIA 길이에서 실행했다. 자체 구현에도 같은 모델, reference, 입력, 점수 정의를 사용했다. 저자 환경과 달리 로컬 Apple Silicon/MPS 및 Python 3.11에서 실행했지만 Min-K\% ($k=20$) AUC는 다음과 같이 거의 일치했다.
+
+{\centering\small
+\begin{tabular}{lcccc}\toprule
+Min-K\% AUC & WM-32 & WM-64 & WM-128 & WM-256 \\\midrule
+저자 코드 재실행 & 0.617 & 0.612 & 0.669 & 0.700 \\
+자체 구현 & 0.617 & 0.612 & 0.669 & 0.701 \\\bottomrule
+\end{tabular}\par}
+\noindent\footnotesize 논문 Table 1은 Pythia-2.8B의 AUC를 0.67로 보고하지만 길이 bucket을 명시하지 않는다. WM-128 재실행 결과는 0.669이다.\normalsize
+
+\sect{4. 대안 가설 초안}
 \textbf{H1 -- 시간에 따른 분포 이동.} WikiMIA는 membership뿐 아니라 시간도 함께 바뀐다. Min-K\% Prob가 membership보다 낯선 날짜, 개체명, 주제를 탐지할 가능성이 있다. 같은 출처와 시기의 member/non-member 비교로 두 효과를 분리할 수 있다.
 
 \textbf{H2 -- 원문 노출보다 내용의 익숙함.} 높은 점수는 정확히 같은 텍스트를 보았다는 뜻이 아니라 내용이나 표현에 익숙하다는 뜻일 수 있다. 정확한 member, 패러프레이즈, 주제가 같은 non-member를 비교해 확인할 수 있다.
 
-\sect{4. 코드 준비 상태}
+\sect{5. 코드 준비 상태}
 논문 저자의 공식 저장소를 수정하지 않은 Git submodule로 연결하고, Pythia-2.8B의 WikiMIA 실험을 네 가지 텍스트 길이에서 실행했다. 재현 가능한 Python 환경과 공식 토큰 점수를 확인하기 위한 자체 구현도 준비했다.
 
 \textbf{저장소:} \href{https://github.com/KyungminYu/CSCI-567-Machine-Learning-Project}{github.com/KyungminYu/CSCI-567-Machine-Learning-Project}\\
