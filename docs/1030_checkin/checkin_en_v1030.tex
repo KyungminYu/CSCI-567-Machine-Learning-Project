@@ -47,9 +47,9 @@ Min-K\% ($k=20$) & 0.670 & 0.669 & -0.001 \\\bottomrule
 \noindent\footnotesize This comparison shows that the cloned official implementation starts from essentially the same experimental baseline as the paper; it is not a separate reimplementation.\normalsize
 
 \sect{4. Draft alternative hypotheses}
-\textbf{H1 -- temporal distribution shift.} WikiMIA changes both membership and time. Min-K\% Prob may detect unfamiliar dates, entities, or topics rather than membership itself.
+\textbf{H1 -- temporal distribution shift.} The reported detection performance may be caused by temporal distribution shift between older member Wikipedia articles and newer non-member articles, rather than by memorization of the training data.
 
-\textbf{H2 -- familiarity rather than verbatim exposure.} A high score may indicate familiarity with the content or phrasing, not exposure to the exact text.
+\textbf{H2 -- lexical rarity or tokenization difficulty.} Min-K\% Prob may primarily measure lexical rarity or tokenization difficulty---such as uncommon named entities, dates, and highly fragmented tokens---rather than whether a text was actually included in the pretraining data.
 
 \sect{5. Code status}
 The authors' official repository is included unchanged in our project, and its Pythia-2.8B WikiMIA experiment has been run locally for all four text lengths. The saved outputs provide the execution record used in the table above.
