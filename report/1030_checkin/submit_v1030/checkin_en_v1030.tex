@@ -1,79 +1,44 @@
-% Project check-in, ver 10/30 (frozen copy of report/1030_checkin/working/) -- English. Compiles with pdfLaTeX or XeLaTeX.
-\documentclass[9pt]{extarticle}
-\usepackage[letterpaper,margin=0.5in,top=0.3in,bottom=0.3in]{geometry}
-\usepackage{booktabs,multirow,xcolor,enumitem,amsmath,hyperref}
+% Project check-in, Oct. 30, 2026 -- English one-page summary.
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.72in]{geometry}
+\usepackage{enumitem,amsmath,hyperref,xcolor}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\setlist{nosep,leftmargin=1.2em}
+\setlist{nosep,leftmargin=1.4em}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{2pt}
+\setlength{\parskip}{5pt}
 \newcommand{\sect}[1]{{\large\bfseries #1}\par}
-\newcommand{\best}[1]{\textbf{#1}}
 \hypersetup{colorlinks,urlcolor=blue!60!black}
-
 \pagestyle{empty}
 \begin{document}
-{\Large\bfseries Check-in: Detecting Pretraining Data from LLMs (Min-K\% Prob)}\hfill ver 10/30 \quad Oct 30, 2026\\
-Yelyn Yoo, Seunghyoun Byoun, Kyungmin Yu, Hyewoen Kim \quad|\quad
-Shi et al., ICLR 2024 (\href{https://arxiv.org/abs/2310.16789}{arXiv:2310.16789}) \quad|\quad CSCI 567\\
-\textbf{Code:} \href{https://github.com/KyungminYu/CSCI-567-Machine-Learning-Project}{github.com/KyungminYu/CSCI-567-Machine-Learning-Project} \quad \texttt{src/mia/} (ours) \quad \texttt{third\_party/detect-pretrain-code} (official)\\
-\textbf{Reproduction commands:} \texttt{make official / wikimia / blind / h1-yearmask}
+{\Large\bfseries Project Check-in: Detecting Pretraining Data from LLMs}\hfill Oct. 30, 2026\\
+Yelyn Yoo, Seunghyoun Byoun, Kyungmin Yu, Hyewoen Kim \quad|\quad CSCI 567\\
+Shi et al., ICLR 2024 (\href{https://arxiv.org/abs/2310.16789}{arXiv:2310.16789})
 
 \sect{1. Central claim}
-Without access to the pretraining corpus, a reference model, or any training, one can tell whether a text was in an LLM's
-pretraining data by averaging the log-probabilities of its $k\%$ least likely tokens (Min-K\% Prob), because unseen text
-tends to contain a few low-probability ``outlier'' tokens that seen text does not.
+Without access to the pretraining corpus, a reference model, or additional training, Min-K\% Prob can determine whether a text appeared in an LLM's pretraining data by averaging the log-probabilities of its $k\%$ least likely tokens; unseen text is expected to contain more low-probability outlier tokens.
 
-\sect{2. Method and key experiments in the paper}
-\textbf{Score.} $\text{Min-K\%}(x)=\frac{1}{|S_k|}\sum_{x_i\in S_k}\log p_\theta(x_i\mid x_{<i})$, where $S_k$ is the set of the $k\%$ tokens with
-lowest log-probability; predict ``member'' if the score exceeds a threshold ($k{=}20$ chosen on LLaMA). Evaluated by AUC and TPR@5\%FPR.
+\sect{2. Method and key experiments}
+Min-K\% Prob selects the $k\%$ tokens with the lowest conditional log-probabilities and averages them:
+\[
+\operatorname{MinK}(x)=\frac{1}{|S_k|}\sum_{x_i\in S_k}\log p_\theta(x_i\mid x_{<i}).
+\]
+A higher score indicates that the text is more likely to be a member. The paper evaluates the method mainly with AUC and TPR at low false-positive rates.
 \begin{enumerate}
-  \item \textbf{WikiMIA benchmark.} Members: Wikipedia event pages before 2017; non-members: events after 2023 (after the models were trained).
-        Length buckets 32/64/128/256 words; original and paraphrased versions.
-  \item \textbf{Main comparison} on Pythia-2.8B, NeoX-20B, LLaMA-30B/65B, OPT-66B against PPL, Zlib, Lowercase, Smaller-Ref and
-        Neighbor attacks: Min-K\% averages AUC 0.72 vs.\ 0.67 for the best baseline (PPL), ``+7.4\%''; detection is easier for larger models and longer texts.
-  \item \textbf{Case studies.} Copyrighted books in GPT-3 (BookMIA); contaminated downstream examples inserted into continued pretraining of
-        LLaMA-7B (BoolQ, IMDB, \dots; AUC 0.86); auditing an ``unlearned'' Harry-Potter model.
+  \item \textbf{WikiMIA:} Wikipedia event pages from before 2017 are members and pages about events after 2023 are non-members. It includes 32-, 64-, 128-, and 256-word texts in original and paraphrased settings.
+  \item \textbf{Baseline comparison:} Min-K\% Prob is compared with loss/perplexity, Zlib, lowercase, smaller-reference-model, and neighborhood attacks on Pythia, GPT-NeoX, LLaMA, and OPT.
+  \item \textbf{Case studies:} Copyrighted books, deliberately contaminated downstream examples, and auditing of an unlearned Harry Potter model.
 \end{enumerate}
 
-\sect{3. Reproduction status}
-\textbf{Code.} Official repo (git submodule, unmodified) plus our reimplementation (one token-statistics pass $\rightarrow$ all attacks;
-AUC with bootstrap CI, TPR@5\%FPR) in a one-command environment (Python 3.11; MPS/CUDA/CPU); a unit test checks our scorer against the
-official per-token log-probs. Target: Pythia (Pile, 2020), the paper's only open model that fits our hardware.
+\sect{3. Draft alternative hypotheses}
+\textbf{H1 -- temporal distribution shift.} WikiMIA changes both membership and time. Min-K\% Prob may detect unfamiliar dates, entities, or topics rather than membership itself. A same-source, same-time member/non-member comparison would help separate these effects.
 
-\input{tab_repro}
-\textbf{Findings.} (i) Our implementation matches the authors' code to within 0.005 AUC at every length.
-(ii) The paper's Pythia-2.8B column is best matched by our WikiMIA-128 numbers (all five methods within 0.02); the paper does not state the length.
-(iii) Model-size and text-length trends reproduce. (iv) The margin is small: in a paired bootstrap, Min-K\% beats PPL significantly only at
-lengths 64 and 128 ($\Delta$AUC $=+0.03$, $+0.04$; 95\% CI excludes 0) and never significantly beats Zlib.
+\textbf{H2 -- familiarity rather than verbatim exposure.} A high score may indicate familiarity with the content or phrasing, not exposure to the exact text. Comparing exact members, paraphrases, and topic-matched non-members could test this distinction.
 
-\sect{4. Alternative hypothesis}
-\textbf{H1 (temporal shift, not membership).} WikiMIA's members and non-members differ in \emph{time} (pre-2017 vs.\ post-2023 events),
-not only in membership. Post-2023 text contains new entities, dates and topics that \emph{any} pre-2023 model finds surprising,
-so Min-K\% may be detecting ``text about the future'' rather than ``text the model was trained on''.
-Prediction: labels are recoverable \emph{without the model}, and the signal shrinks when members and non-members share a distribution.
+\sect{4. Code status}
+We located and set up the authors' official repository as an unchanged Git submodule and ran its Pythia-2.8B WikiMIA experiment for all four text lengths. We also prepared a reproducible Python environment and a local implementation for checking the official token scores.
 
-\textbf{Preliminary evidence.} A model-free classifier (out-of-fold, 5-fold CV) separates WikiMIA members from non-members far better
-than any LLM-based attack; the single rule ``latest year mentioned in the text'' already reaches AUC $\geq$0.93.
-Masking all years removes that cue, yet TF-IDF still reaches AUC 0.70--0.86 from topical words alone; masking also lowers Min-K\% itself (0.62$\rightarrow$0.55 at length 32), so part of its signal is the date cue.
-
-\input{tab_blind}
-
-\textbf{H2 (familiarity, not verbatim exposure).} A high score may reflect that the \emph{content} is familiar (well-known facts, common
-phrasing) rather than exact-text exposure; the paper's paraphrased members keep nearly the same AUC, consistent with H2.
-
-\sect{5. Planned experiments (for the Nov 20 draft)}
-\begin{enumerate}
-  \item \textbf{Same-distribution control:} Pythia on Pile train vs.\ Pile test splits (MIMIR; Duan et al., 2024), where members and
-        non-members share time and source. H1 predicts Min-K\% falls toward chance.
-  \item \textbf{Cue removal:} extend year masking (done, above) to dates, named entities and topic-matched pairs; measure how much of Min-K\%'s AUC survives.
-  \item \textbf{Controlled injection:} continue-pretrain a small Pythia on a known subset of post-2023 texts, so membership is exact
-        and time is held fixed; compare Min-K\%, Min-K\%++ and blind baselines.
-  \item \textbf{H2:} paraphrase non-members into common phrasing and check whether false positives increase.
-\end{enumerate}
-
-\sect{6. Questions for the TAs}
-Is a benchmark-confound (``negative'') result acceptable as the main finding?\; Is MIMIR + controlled injection enough for 4 pages?\;
-Table 1's length bucket is unstated --- report all four?
-
+\textbf{Repository:} \href{https://github.com/KyungminYu/CSCI-567-Machine-Learning-Project}{github.com/KyungminYu/CSCI-567-Machine-Learning-Project}\\
+\textbf{Locations:} \texttt{third\_party/detect-pretrain-code} (official), \texttt{src/mia} (local)\\
+\textbf{Commands:} \texttt{make setup}, \texttt{make official}, \texttt{make test}
 \end{document}
