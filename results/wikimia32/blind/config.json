@@ -1,0 +1,14 @@
+{
+  "benchmark": "wikimia",
+  "lengths": [
+    32,
+    64,
+    128,
+    256
+  ],
+  "folds": 5,
+  "seed": 0,
+  "out": "results",
+  "length": 32,
+  "year_coverage": 0.8621134020618557
+}

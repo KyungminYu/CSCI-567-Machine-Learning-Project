@@ -1,0 +1,14 @@
+{
+  "benchmark": "data/wikimia256_yearmask.jsonl",
+  "lengths": [
+    32,
+    64,
+    128,
+    256
+  ],
+  "folds": 5,
+  "seed": 0,
+  "out": "results",
+  "length": null,
+  "year_coverage": 0.0
+}

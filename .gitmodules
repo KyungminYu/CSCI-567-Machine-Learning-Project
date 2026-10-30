@@ -1,0 +1,3 @@
+[submodule "third_party/detect-pretrain-code"]
+	path = third_party/detect-pretrain-code
+	url = https://github.com/swj0419/detect-pretrain-code

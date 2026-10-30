@@ -1,0 +1,50 @@
+# =========================
+# 1. IDE 및 에디터 설정 (JetBrains 등)
+# =========================
+.idea/
+*.iml
+/shelf/
+/workspace.xml
+/httpRequests/
+.vscode/
+
+# =========================
+# 2. Python 관련 (가상환경 및 캐시)
+# =========================
+.venv/
+env/
+venv/
+**/__pycache__/
+*.py[cod]
+*$py.class
+
+# =========================
+# 3. LaTeX 빌드 부산물 (하위 폴더 포함)
+# =========================
+**/*.aux
+**/*.fls
+**/*.fdb_latexmk
+**/*.log
+**/*.synctex.gz
+**/*.xdv
+**/*.out
+**/*.toc
+
+# =========================
+# 4. 운영체제 및 임시 파일
+# =========================
+*.DS_Store
+Thumbs.db
+tmp/
+*.log
+*.out
+**/out*
+
+# =========================
+# 5. Project outputs
+# =========================
+logs/
+results/_smoke/
+data/*.jsonl
+*.egg-info/
+.pytest_cache/

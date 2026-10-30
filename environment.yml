@@ -1,0 +1,11 @@
+# conda alternative to scripts/setup_env.sh:
+#   conda env create -p ./.venv -f environment.yml
+name: mia
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - -r requirements.txt
+      - -e .

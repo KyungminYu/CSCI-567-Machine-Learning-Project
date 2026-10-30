@@ -1,0 +1,10 @@
+source,model,setting,method,auc,tpr_at_5fpr
+# Shi et al. ICLR 2024 (arXiv 2310.16789v3), Table 1 (AUC) and Table 6 (TPR@5%FPR, %). Length bucket not stated in the paper.
+paper,pythia-2.8b,original,neighbor,0.61,10.2
+paper,pythia-2.8b,original,loss,0.61,9.4
+paper,pythia-2.8b,original,zlib,0.65,18.7
+paper,pythia-2.8b,original,lowercase,0.59,10.8
+paper,pythia-2.8b,original,ref,0.60,10.1
+paper,pythia-2.8b,original,mink_20,0.67,13.7
+paper,average_5_models,both,loss,0.67,19.3
+paper,average_5_models,both,mink_20,0.72,22.2

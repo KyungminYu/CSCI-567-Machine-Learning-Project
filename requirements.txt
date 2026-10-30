@@ -1,0 +1,20 @@
+# Core runtime (versions tested on macOS / Apple Silicon, Python 3.11).
+# On a CUDA machine (e.g. USC CARC) install torch from the matching CUDA index first,
+# then `pip install -r requirements.txt` will keep it.
+torch>=2.4
+transformers>=4.44,<5
+accelerate>=0.33
+datasets>=2.20,<4
+huggingface_hub>=0.24,<1
+numpy>=1.26
+pandas>=2.0
+scikit-learn>=1.4
+scipy>=1.11
+matplotlib>=3.8
+tqdm>=4.66
+pyyaml>=6.0
+tabulate>=0.9
+# Only imported by the official repo (third_party/detect-pretrain-code); never called for HF models.
+openai
+# Dev
+pytest>=8.0

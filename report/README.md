@@ -1,0 +1,36 @@
+# report/
+
+Milestone별 제출물. 폴더 이름 앞 4자리는 마감일(MMDD).
+
+```
+report/
+├── 1009_proposal/            10/9 Gradescope: 팀 + 논문 + 2~3문장 설명
+│   └── proposal.md           제출 원문 그대로
+└── 1030_checkin/             10/30 TA 체크인: 1페이지 요약, 핵심 주장, 대안 가설 초안, 코드 위치
+    ├── working/              작업본. make_tables.py가 results/에서 tab_*.tex를 다시 만든다
+    │   ├── checkin_{en,ko}.tex / .pdf
+    │   ├── make_tables.py
+    │   └── tab_repro.tex, tab_blind.tex
+    ├── submit_v1030/         10/30에 가져갈 고정본 (표도 복사본이라 results/가 바뀌어도 그대로)
+    │   ├── checkin_{en,ko}_v1030.tex / .pdf
+    │   └── tab_repro.tex, tab_blind.tex
+    └── overleaf_v1030.zip    Overleaf 업로드용: submit_v1030 + proposal + latexmkrc(XeLaTeX), 평평한 구조
+```
+
+Overleaf는 `\input`을 프로젝트 루트 기준으로 찾으므로 zip 안은 하위 폴더 없이 평평하게 둔다.
+
+| 마감 | 내용 | 폴더 | 상태 |
+|---|---|---|---|
+| 10/9 | 팀과 논문 제출 | `1009_proposal/` | 제출 완료 |
+| 10/30 | 체크인 (TA 면담) | `1030_checkin/submit_v1030/` | 영문/국문 PDF 및 Overleaf ZIP 완성 |
+| 11/20 | 보고서 초안 리뷰 | `1120_draft/` (예정) | |
+| ~12/17 | 최종 보고서 (4페이지 + 참고문헌 + 부록) | `1217_final/` (예정) | |
+
+## 빌드
+
+```bash
+python report/1030_checkin/working/make_tables.py        # 표 갱신 (작업본만)
+cd report/1030_checkin/submit_v1030 && latexmk -xelatex checkin_en_v1030.tex checkin_ko_v1030.tex
+```
+
+국문판은 XeLaTeX 필요 (Overleaf: Menu > Compiler > XeLaTeX).

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mia"
+version = "0.1.0"
+description = "CSCI 567 project: reproducing and stress-testing Min-K% Prob (Shi et al., ICLR 2024)"
+requires-python = ">=3.10"
+
+[project.scripts]
+mia-run = "mia.cli.run_mia:main"
+mia-blind = "mia.cli.run_blind:main"
+mia-summarize = "mia.cli.summarize:main"
+mia-variants = "mia.cli.make_variants:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
