@@ -19,7 +19,6 @@ report/
 ```
 
 최종 체크인 TeX 원본은 `docs/1030_checkin/checkin_{en,ko}_v1030.tex`에 있다.
-원격 저장소의 초기 Overleaf import 파일은 이력 보존을 위해 `docs/1030_checkin/legacy/`에 정리했다.
 
 Overleaf는 `\input`을 프로젝트 루트 기준으로 찾으므로 zip 안은 하위 폴더 없이 평평하게 둔다.
 
