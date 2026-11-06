@@ -45,7 +45,6 @@ src/mia/
   cli/           run_mia, run_blind, make_variants, summarize
 third_party/detect-pretrain-code   official repo (git submodule, untouched)
 report/        milestone deliverables: 1009_proposal/, 1030_checkin/ (see report/README.md)
-docs/          LaTeX sources for milestone documents; generated/submitted PDFs remain under report/
 ```
 
 All attacks share one convention (higher = more likely member), so every metric and plot is
