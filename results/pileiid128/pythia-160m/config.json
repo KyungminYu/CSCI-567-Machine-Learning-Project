@@ -1,0 +1,20 @@
+{
+  "model": "EleutherAI/pythia-160m",
+  "ref_model": "EleutherAI/pythia-70m",
+  "benchmark": "data/pileiid128.jsonl",
+  "lengths": [
+    32,
+    64,
+    128,
+    256
+  ],
+  "device": "mps",
+  "dtype": "auto",
+  "batch_size": 8,
+  "limit": null,
+  "no_lowercase": false,
+  "run_name": null,
+  "out": "results",
+  "length": null,
+  "seconds": 54.7
+}

@@ -1,0 +1,14 @@
+{
+  "benchmark": "data/pileiid256.jsonl",
+  "lengths": [
+    32,
+    64,
+    128,
+    256
+  ],
+  "folds": 5,
+  "seed": 0,
+  "out": "results",
+  "length": null,
+  "year_coverage": 0.87
+}

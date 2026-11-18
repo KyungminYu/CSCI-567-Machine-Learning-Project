@@ -26,6 +26,7 @@ Works on Apple Silicon (MPS), CUDA and CPU; device and dtype are picked automati
 | `make wikimia` | Our implementation, Pythia 160M → 2.8B, all lengths, all attacks | `results/wikimia{L}/<model>/` |
 | `make blind` | **H1**: model-free classifiers (BoW, TF-IDF, latest-year rule) | `results/wikimia{L}/blind/` |
 | `make h1-yearmask` | **H1 control**: mask every year, rerun blind + Pythia-2.8B | `results/wikimia{L}_yearmask/` |
+| `make h1-iid` | **H1 discriminating test**: Pile-train vs Pile-test Wikipedia (random split, no date gap), Pythia 160M → 2.8B, + WikiMIA comparison table/figure | `results/pileiid{L}/`, `results/summary/h1_*` |
 | `make summary` | Tables (Markdown + LaTeX) from every `metrics.json` | `results/summary/` |
 
 Single runs: `mia-run --model EleutherAI/pythia-1.4b --ref-model EleutherAI/pythia-70m --lengths 64`,
@@ -41,6 +42,8 @@ src/mia/
   attacks.py     PPL, Zlib, Lowercase, Smaller-Ref, Min-K% (k sweep), Min-K%++ ; higher score = member
   metrics.py     AUC (+ bootstrap CI), TPR@5%/1%FPR, best balanced accuracy
   blind.py       model-free baselines for H1
+  cli/make_pile_iid.py  builds the temporally matched Pile IID benchmark (H1)
+  cli/compare_h1.py     WikiMIA vs Pile IID: AUC, subsample sd, bootstrap CIs, figure
   results.py     results/<benchmark>/<run>/{scores.csv, metrics.json, config.json}
   cli/           run_mia, run_blind, make_variants, summarize
 third_party/detect-pretrain-code   official repo (git submodule, untouched)
