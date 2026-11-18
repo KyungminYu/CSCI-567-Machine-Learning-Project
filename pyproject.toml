@@ -13,6 +13,8 @@ mia-run = "mia.cli.run_mia:main"
 mia-blind = "mia.cli.run_blind:main"
 mia-summarize = "mia.cli.summarize:main"
 mia-variants = "mia.cli.make_variants:main"
+mia-pile-iid = "mia.cli.make_pile_iid:main"
+mia-compare-h1 = "mia.cli.compare_h1:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

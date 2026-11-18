@@ -3,7 +3,7 @@ REF := EleutherAI/pythia-70m
 # Pythia family = the paper's open, pre-2023 models that fit on a 24GB laptop.
 PYTHIA := EleutherAI/pythia-160m EleutherAI/pythia-410m EleutherAI/pythia-1.4b EleutherAI/pythia-2.8b
 
-.PHONY: setup test smoke official wikimia blind h1-yearmask summary all
+.PHONY: setup test smoke official wikimia blind h1-yearmask h1-iid summary all
 
 setup:            ## create .venv, install deps, pull the official repo submodule
 	bash scripts/setup_env.sh
@@ -31,7 +31,15 @@ h1-yearmask:      ## H1 control: same attacks + blind baselines with every year 
 	  $(PY) -m mia.cli.run_mia --model $(H1_MODEL) --ref-model $(REF) --benchmark data/wikimia$${L}_yearmask.jsonl; \
 	done
 
+h1-iid:           ## H1 discriminating exp: Pile train/test Wikipedia (no temporal shift), all Pythia sizes
+	$(PY) -m mia.cli.make_pile_iid --n 1000
+	for L in 32 64 128 256; do $(PY) -m mia.cli.run_blind --benchmark data/pileiid$${L}.jsonl; done
+	for m in $(PYTHIA); do for L in 32 64 128 256; do \
+	  $(PY) -m mia.cli.run_mia --model $$m --ref-model $(REF) --benchmark data/pileiid$${L}.jsonl; \
+	done; done
+	$(PY) -m mia.cli.compare_h1
+
 summary:          ## tables -> results/summary/
 	$(PY) -m mia.cli.summarize
 
-all: test official wikimia blind h1-yearmask summary
+all: test official wikimia blind h1-yearmask h1-iid summary
