@@ -27,6 +27,9 @@ Works on Apple Silicon (MPS), CUDA and CPU; device and dtype are picked automati
 | `make blind` | **H1**: model-free classifiers (BoW, TF-IDF, latest-year rule) | `results/wikimia{L}/blind/` |
 | `make h1-yearmask` | **H1 control**: mask every year, rerun blind + Pythia-2.8B | `results/wikimia{L}_yearmask/` |
 | `make h1-iid` | **H1 discriminating test**: Pile-train vs Pile-test Wikipedia (random split, no date gap), Pythia 160M → 2.8B, + WikiMIA comparison table/figure | `results/pileiid{L}/`, `results/summary/h1_*` |
+| `make h1-exposure` | **Positive control**: continue training Pythia-160M on Pile-test docs seen 0/1/4/16x, 3 seeds | `results/exposure/`, `results/summary/exposure_*` |
+| `make h2` | Lexical-rarity check (second alternative) on saved scores | `results/summary/h2_rarity.json` |
+| `make report` | Report figures and appendix tables | `report/1120_draft/` |
 | `make summary` | Tables (Markdown + LaTeX) from every `metrics.json` | `results/summary/` |
 
 Single runs: `mia-run --model EleutherAI/pythia-1.4b --ref-model EleutherAI/pythia-70m --lengths 64`,
@@ -44,6 +47,8 @@ src/mia/
   blind.py       model-free baselines for H1
   cli/make_pile_iid.py  builds the temporally matched Pile IID benchmark (H1)
   cli/compare_h1.py     WikiMIA vs Pile IID: AUC, subsample sd, bootstrap CIs, figure
+  cli/exposure_control.py  positive control (known-exposure injection)
+  rarity.py, cli/run_h2.py lexical-rarity features, residual and matched AUC (H2)
   results.py     results/<benchmark>/<run>/{scores.csv, metrics.json, config.json}
   cli/           run_mia, run_blind, make_variants, summarize
 third_party/detect-pretrain-code   official repo (git submodule, untouched)

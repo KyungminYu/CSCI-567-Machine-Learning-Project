@@ -1,0 +1,626 @@
+{
+  "wikimia32/pythia-2.8b": {
+    "n": 776,
+    "feature_auc": {
+      "rare_word_rate": 0.45470397162272574,
+      "neg_mean_zipf": 0.4641066007718725,
+      "tokens_per_word": 0.5251821738639458,
+      "digit_rate": 0.49285586178035506,
+      "capital_rate": 0.5097546880293338
+    },
+    "spearman_within_class": {
+      "rare_word_rate": {
+        "0": -0.024467864086925733,
+        "1": -0.03457350764439675
+      },
+      "neg_mean_zipf": {
+        "0": -0.1740116593603991,
+        "1": -0.052362357843372107
+      },
+      "tokens_per_word": {
+        "0": 0.054062398748743364,
+        "1": 0.12566638654011547
+      },
+      "digit_rate": {
+        "0": 0.07531442410719556,
+        "1": 0.14680904390457528
+      },
+      "capital_rate": {
+        "0": 0.07486043025429155,
+        "1": 0.11622938267560341
+      }
+    },
+    "scores": {
+      "mink_20": {
+        "auc": 0.6167872302265798,
+        "rarity_r2": 0.05324133034458245,
+        "residual_auc": 0.6280663996333273,
+        "residual_auc_lo": 0.5883816158939232,
+        "residual_auc_hi": 0.6667241917056668,
+        "matched_auc_mean": 0.6242756952603112,
+        "matched_auc_std": 0.005794197357811683,
+        "matched_pairs_mean": 320.2,
+        "matched_max_feature_imbalance": 0.058835803223959315
+      },
+      "loss": {
+        "auc": 0.6138246215367038,
+        "rarity_r2": 0.11402974731386939,
+        "residual_auc": 0.6302850348405439,
+        "residual_auc_lo": 0.5892748743981283,
+        "residual_auc_hi": 0.6681356581962671,
+        "matched_auc_mean": 0.6104853991505887,
+        "matched_auc_std": 0.00746197602183918,
+        "matched_pairs_mean": 320.2,
+        "matched_max_feature_imbalance": 0.058835803223959315
+      },
+      "zlib": {
+        "auc": 0.6215433464192955,
+        "rarity_r2": 0.18418040558103754,
+        "residual_auc": 0.6495884896674039,
+        "residual_auc_lo": 0.6092140733285344,
+        "residual_auc_hi": 0.6879699968458644,
+        "matched_auc_mean": 0.6185651175272434,
+        "matched_auc_std": 0.0063943899587196925,
+        "matched_pairs_mean": 320.2,
+        "matched_max_feature_imbalance": 0.058835803223959315
+      },
+      "minkpp_20": {
+        "auc": 0.6404349587825406,
+        "rarity_r2": 0.00392399359988771,
+        "residual_auc": 0.6470310808207622,
+        "residual_auc_lo": 0.6090810719311909,
+        "residual_auc_hi": 0.682548966951815,
+        "matched_auc_mean": 0.6503864327422704,
+        "matched_auc_std": 0.0038774692423305733,
+        "matched_pairs_mean": 320.2,
+        "matched_max_feature_imbalance": 0.058835803223959315
+      }
+    }
+  },
+  "wikimia64/pythia-2.8b": {
+    "n": 542,
+    "feature_auc": {
+      "rare_word_rate": 0.42630199803471996,
+      "neg_mean_zipf": 0.4838478545692761,
+      "tokens_per_word": 0.5201645922043892,
+      "digit_rate": 0.554932307020417,
+      "capital_rate": 0.5442324489573097
+    },
+    "spearman_within_class": {
+      "rare_word_rate": {
+        "0": -0.1366627525219119,
+        "1": -0.08330432710452866
+      },
+      "neg_mean_zipf": {
+        "0": -0.24314938731734,
+        "1": -0.13142550224044824
+      },
+      "tokens_per_word": {
+        "0": 0.002668614440459668,
+        "1": 0.07875747813062288
+      },
+      "digit_rate": {
+        "0": 0.22143249477006607,
+        "1": 0.15006933580997264
+      },
+      "capital_rate": {
+        "0": 0.10315320149616448,
+        "1": 0.14285089534856202
+      }
+    },
+    "scores": {
+      "mink_20": {
+        "auc": 0.6122529752156349,
+        "rarity_r2": 0.10056099980293065,
+        "residual_auc": 0.638429413691451,
+        "residual_auc_lo": 0.5929700566196687,
+        "residual_auc_hi": 0.6835559891601818,
+        "matched_auc_mean": 0.642728487473572,
+        "matched_auc_std": 0.011051598436007264,
+        "matched_pairs_mean": 210.0,
+        "matched_max_feature_imbalance": 0.030926405325443718
+      },
+      "loss": {
+        "auc": 0.5843023255813953,
+        "rarity_r2": 0.1948587087931034,
+        "residual_auc": 0.6220657276995305,
+        "residual_auc_lo": 0.5745282951838312,
+        "residual_auc_hi": 0.6693985815632486,
+        "matched_auc_mean": 0.6218891487312125,
+        "matched_auc_std": 0.010711000764747661,
+        "matched_pairs_mean": 210.0,
+        "matched_max_feature_imbalance": 0.030926405325443718
+      },
+      "zlib": {
+        "auc": 0.6056338028169014,
+        "rarity_r2": 0.2110714405006554,
+        "residual_auc": 0.6545064963423954,
+        "residual_auc_lo": 0.6094448389249113,
+        "residual_auc_hi": 0.6997495753692466,
+        "matched_auc_mean": 0.6530797196498735,
+        "matched_auc_std": 0.010080947424780292,
+        "matched_pairs_mean": 210.0,
+        "matched_max_feature_imbalance": 0.030926405325443718
+      },
+      "minkpp_20": {
+        "auc": 0.6482558139534883,
+        "rarity_r2": 0.008059230918925464,
+        "residual_auc": 0.6589147286821706,
+        "residual_auc_lo": 0.6136247609636645,
+        "residual_auc_hi": 0.7059162123096476,
+        "matched_auc_mean": 0.6424769161833586,
+        "matched_auc_std": 0.008308015228962984,
+        "matched_pairs_mean": 210.0,
+        "matched_max_feature_imbalance": 0.030926405325443718
+      }
+    }
+  },
+  "wikimia128/pythia-2.8b": {
+    "n": 250,
+    "feature_auc": {
+      "rare_word_rate": 0.4582604186920734,
+      "neg_mean_zipf": 0.4892410396007519,
+      "tokens_per_word": 0.5022036424914122,
+      "digit_rate": 0.5155551234687925,
+      "capital_rate": 0.5522716961565883
+    },
+    "spearman_within_class": {
+      "rare_word_rate": {
+        "0": -0.0051840132735996485,
+        "1": -0.04638671715380366
+      },
+      "neg_mean_zipf": {
+        "0": -0.18545981045981044,
+        "1": -0.06379194780821305
+      },
+      "tokens_per_word": {
+        "0": 0.08077252979195,
+        "1": 0.16425656831668758
+      },
+      "digit_rate": {
+        "0": 0.11360484265567984,
+        "1": 0.2040186334580554
+      },
+      "capital_rate": {
+        "0": 0.04350210863016657,
+        "1": 0.2847828265997502
+      }
+    },
+    "scores": {
+      "mink_20": {
+        "auc": 0.6687406831291722,
+        "rarity_r2": 0.09832184278958145,
+        "residual_auc": 0.6844254326268716,
+        "residual_auc_lo": 0.6240600223980214,
+        "residual_auc_hi": 0.7450660780290218,
+        "matched_auc_mean": 0.7116154466077232,
+        "matched_auc_std": 0.01444187426750508,
+        "matched_pairs_mean": 94.0,
+        "matched_max_feature_imbalance": 0.04996604798551385
+      },
+      "loss": {
+        "auc": 0.6282325490958585,
+        "rarity_r2": 0.2110435615988031,
+        "residual_auc": 0.6579817227299242,
+        "residual_auc_lo": 0.5926518277841049,
+        "residual_auc_hi": 0.7231418271221532,
+        "matched_auc_mean": 0.6812279428446235,
+        "matched_auc_std": 0.01316978153106681,
+        "matched_pairs_mean": 94.0,
+        "matched_max_feature_imbalance": 0.04996604798551385
+      },
+      "zlib": {
+        "auc": 0.650009721952168,
+        "rarity_r2": 0.2132679328366448,
+        "residual_auc": 0.6926566854624409,
+        "residual_auc_lo": 0.6276417098726631,
+        "residual_auc_hi": 0.75356353296566,
+        "matched_auc_mean": 0.7053933344987358,
+        "matched_auc_std": 0.01044886302539543,
+        "matched_pairs_mean": 94.0,
+        "matched_max_feature_imbalance": 0.04996604798551385
+      },
+      "minkpp_20": {
+        "auc": 0.6630371378572819,
+        "rarity_r2": -0.0019551234796397754,
+        "residual_auc": 0.6778145051526346,
+        "residual_auc_lo": 0.6158633105753931,
+        "residual_auc_hi": 0.7414601214003388,
+        "matched_auc_mean": 0.6874323781731457,
+        "matched_auc_std": 0.015988851177613655,
+        "matched_pairs_mean": 94.0,
+        "matched_max_feature_imbalance": 0.04996604798551385
+      }
+    }
+  },
+  "wikimia256/pythia-2.8b": {
+    "n": 82,
+    "feature_auc": {
+      "rare_word_rate": 0.5313092979127135,
+      "neg_mean_zipf": 0.512966476913346,
+      "tokens_per_word": 0.5806451612903226,
+      "digit_rate": 0.49114484503478817,
+      "capital_rate": 0.6265022137887413
+    },
+    "spearman_within_class": {
+      "rare_word_rate": {
+        "0": -0.26180883150257683,
+        "1": 0.07445823993298455
+      },
+      "neg_mean_zipf": {
+        "0": -0.25443548387096776,
+        "1": 0.01846153846153846
+      },
+      "tokens_per_word": {
+        "0": -0.2702322263806627,
+        "1": 0.1292805020666417
+      },
+      "digit_rate": {
+        "0": 0.030931076481746707,
+        "1": 0.15410158401093169
+      },
+      "capital_rate": {
+        "0": -0.157072286310893,
+        "1": 0.15308731397123948
+      }
+    },
+    "scores": {
+      "mink_20": {
+        "auc": 0.7008222643896268,
+        "rarity_r2": -0.17024209726416628,
+        "residual_auc": 0.6774193548387096,
+        "residual_auc_lo": 0.5387203196572097,
+        "residual_auc_hi": 0.8003149605225849,
+        "matched_auc_mean": 0.7135199433420644,
+        "matched_auc_std": 0.020802708206319707,
+        "matched_pairs_mean": 20.2,
+        "matched_max_feature_imbalance": 0.11495844875346262
+      },
+      "loss": {
+        "auc": 0.6786843769765971,
+        "rarity_r2": -0.10782792314376821,
+        "residual_auc": 0.6900695762175838,
+        "residual_auc_lo": 0.560849358974359,
+        "residual_auc_hi": 0.8085748792270531,
+        "matched_auc_mean": 0.6626809473558584,
+        "matched_auc_std": 0.01121366991318837,
+        "matched_pairs_mean": 20.2,
+        "matched_max_feature_imbalance": 0.11495844875346262
+      },
+      "zlib": {
+        "auc": 0.6925996204933587,
+        "rarity_r2": 0.045004166334567164,
+        "residual_auc": 0.709044908285895,
+        "residual_auc_lo": 0.5907586760994373,
+        "residual_auc_hi": 0.8194860942628799,
+        "matched_auc_mean": 0.6736470154081948,
+        "matched_auc_std": 0.024081584900975592,
+        "matched_pairs_mean": 20.2,
+        "matched_max_feature_imbalance": 0.11495844875346262
+      },
+      "minkpp_20": {
+        "auc": 0.6097406704617332,
+        "rarity_r2": -0.1273450092241395,
+        "residual_auc": 0.6280834914611005,
+        "residual_auc_lo": 0.4969531054501777,
+        "residual_auc_hi": 0.7415120593692023,
+        "matched_auc_mean": 0.6243318226644304,
+        "matched_auc_std": 0.023505228026278323,
+        "matched_pairs_mean": 20.2,
+        "matched_max_feature_imbalance": 0.11495844875346262
+      }
+    }
+  },
+  "pileiid32/pythia-2.8b": {
+    "n": 2000,
+    "feature_auc": {
+      "rare_word_rate": 0.5002144999999999,
+      "neg_mean_zipf": 0.502781,
+      "tokens_per_word": 0.49884249999999997,
+      "digit_rate": 0.5130250000000001,
+      "capital_rate": 0.5080255000000001
+    },
+    "spearman_within_class": {
+      "rare_word_rate": {
+        "0": -0.10785306018788096,
+        "1": -0.13523931361442504
+      },
+      "neg_mean_zipf": {
+        "0": -0.1725047320030437,
+        "1": -0.23563143345888415
+      },
+      "tokens_per_word": {
+        "0": -0.02333184509929986,
+        "1": -0.02339169788598646
+      },
+      "digit_rate": {
+        "0": 0.06154695956755048,
+        "1": 0.13696544884730494
+      },
+      "capital_rate": {
+        "0": 0.007224328168645264,
+        "1": 0.02200789966772689
+      }
+    },
+    "scores": {
+      "mink_20": {
+        "auc": 0.49639300000000003,
+        "rarity_r2": 0.09257748370427421,
+        "residual_auc": 0.49873100000000004,
+        "residual_auc_lo": 0.47245042811673016,
+        "residual_auc_hi": 0.5231775223236196,
+        "matched_auc_mean": 0.497292465403507,
+        "matched_auc_std": 0.002637136013488576,
+        "matched_pairs_mean": 919.6,
+        "matched_max_feature_imbalance": 0.011579256366999413
+      },
+      "loss": {
+        "auc": 0.4953965,
+        "rarity_r2": 0.13950909207734985,
+        "residual_auc": 0.5006700000000001,
+        "residual_auc_lo": 0.47542298525703525,
+        "residual_auc_hi": 0.5255569923960799,
+        "matched_auc_mean": 0.4971562242813322,
+        "matched_auc_std": 0.0025450438662993798,
+        "matched_pairs_mean": 919.6,
+        "matched_max_feature_imbalance": 0.011579256366999413
+      },
+      "zlib": {
+        "auc": 0.501185,
+        "rarity_r2": 0.18320516707736711,
+        "residual_auc": 0.507638,
+        "residual_auc_lo": 0.4828332399430254,
+        "residual_auc_hi": 0.5319009311784263,
+        "matched_auc_mean": 0.5024483646830495,
+        "matched_auc_std": 0.0026018359994129346,
+        "matched_pairs_mean": 919.6,
+        "matched_max_feature_imbalance": 0.011579256366999413
+      },
+      "minkpp_20": {
+        "auc": 0.488399,
+        "rarity_r2": 0.04536469748740257,
+        "residual_auc": 0.489602,
+        "residual_auc_lo": 0.463715473954705,
+        "residual_auc_hi": 0.5144860485713397,
+        "matched_auc_mean": 0.49070206185329956,
+        "matched_auc_std": 0.0024800342496076665,
+        "matched_pairs_mean": 919.6,
+        "matched_max_feature_imbalance": 0.011579256366999413
+      }
+    }
+  },
+  "pileiid64/pythia-2.8b": {
+    "n": 2000,
+    "feature_auc": {
+      "rare_word_rate": 0.49990399999999996,
+      "neg_mean_zipf": 0.5012575,
+      "tokens_per_word": 0.511043,
+      "digit_rate": 0.5103575,
+      "capital_rate": 0.5068199999999999
+    },
+    "spearman_within_class": {
+      "rare_word_rate": {
+        "0": -0.14212390559567267,
+        "1": -0.14804805572858162
+      },
+      "neg_mean_zipf": {
+        "0": -0.20386327098778648,
+        "1": -0.24387815436392019
+      },
+      "tokens_per_word": {
+        "0": -0.028752141058010133,
+        "1": -0.055762396404615576
+      },
+      "digit_rate": {
+        "0": 0.11987962784895724,
+        "1": 0.19175936813809757
+      },
+      "capital_rate": {
+        "0": 0.07495002185965655,
+        "1": 0.059685973127904295
+      }
+    },
+    "scores": {
+      "mink_20": {
+        "auc": 0.500943,
+        "rarity_r2": 0.10056902100638465,
+        "residual_auc": 0.503494,
+        "residual_auc_lo": 0.477233327259548,
+        "residual_auc_hi": 0.527724848259505,
+        "matched_auc_mean": 0.5093079239942829,
+        "matched_auc_std": 0.0025084871980917186,
+        "matched_pairs_mean": 896.4,
+        "matched_max_feature_imbalance": 0.011241358024691284
+      },
+      "loss": {
+        "auc": 0.491669,
+        "rarity_r2": 0.14592365258828333,
+        "residual_auc": 0.49746799999999997,
+        "residual_auc_lo": 0.4724602328647995,
+        "residual_auc_hi": 0.521619927920813,
+        "matched_auc_mean": 0.501679076148514,
+        "matched_auc_std": 0.0016476465464418842,
+        "matched_pairs_mean": 896.4,
+        "matched_max_feature_imbalance": 0.011241358024691284
+      },
+      "zlib": {
+        "auc": 0.489036,
+        "rarity_r2": 0.19285456783648314,
+        "residual_auc": 0.500082,
+        "residual_auc_lo": 0.47473946392002797,
+        "residual_auc_hi": 0.5228695952981098,
+        "matched_auc_mean": 0.49965511161660237,
+        "matched_auc_std": 0.001115303465977295,
+        "matched_pairs_mean": 896.4,
+        "matched_max_feature_imbalance": 0.011241358024691284
+      },
+      "minkpp_20": {
+        "auc": 0.50563,
+        "rarity_r2": 0.02122661551725069,
+        "residual_auc": 0.50632,
+        "residual_auc_lo": 0.48187457333663974,
+        "residual_auc_hi": 0.531399006016378,
+        "matched_auc_mean": 0.5156172593803102,
+        "matched_auc_std": 0.002930624901273579,
+        "matched_pairs_mean": 896.4,
+        "matched_max_feature_imbalance": 0.011241358024691284
+      }
+    }
+  },
+  "pileiid128/pythia-2.8b": {
+    "n": 2000,
+    "feature_auc": {
+      "rare_word_rate": 0.497618,
+      "neg_mean_zipf": 0.5088585,
+      "tokens_per_word": 0.5065505,
+      "digit_rate": 0.5231385,
+      "capital_rate": 0.5235635
+    },
+    "spearman_within_class": {
+      "rare_word_rate": {
+        "0": -0.1338796765852556,
+        "1": -0.20475078300372704
+      },
+      "neg_mean_zipf": {
+        "0": -0.17715632540807727,
+        "1": -0.23695186259068604
+      },
+      "tokens_per_word": {
+        "0": -0.036387359142711816,
+        "1": -0.09978756678545968
+      },
+      "digit_rate": {
+        "0": 0.23039934232371165,
+        "1": 0.2601382032685084
+      },
+      "capital_rate": {
+        "0": 0.08076826512211749,
+        "1": 0.10689370029035927
+      }
+    },
+    "scores": {
+      "mink_20": {
+        "auc": 0.5009570000000001,
+        "rarity_r2": 0.11357160499175867,
+        "residual_auc": 0.504659,
+        "residual_auc_lo": 0.47826376003529364,
+        "residual_auc_hi": 0.5281876019885695,
+        "matched_auc_mean": 0.5071302205938287,
+        "matched_auc_std": 0.00254085203195216,
+        "matched_pairs_mean": 913.6,
+        "matched_max_feature_imbalance": 0.012359127400316638
+      },
+      "loss": {
+        "auc": 0.48617200000000005,
+        "rarity_r2": 0.14793968977600114,
+        "residual_auc": 0.491748,
+        "residual_auc_lo": 0.46611703021613704,
+        "residual_auc_hi": 0.5164091824032769,
+        "matched_auc_mean": 0.4965253390861644,
+        "matched_auc_std": 0.0033764460749353188,
+        "matched_pairs_mean": 913.6,
+        "matched_max_feature_imbalance": 0.012359127400316638
+      },
+      "zlib": {
+        "auc": 0.48498800000000003,
+        "rarity_r2": 0.1870331668638341,
+        "residual_auc": 0.49463700000000005,
+        "residual_auc_lo": 0.4701717171717172,
+        "residual_auc_hi": 0.5191889203758487,
+        "matched_auc_mean": 0.500230695701841,
+        "matched_auc_std": 0.0036946056580758,
+        "matched_pairs_mean": 913.6,
+        "matched_max_feature_imbalance": 0.012359127400316638
+      },
+      "minkpp_20": {
+        "auc": 0.527018,
+        "rarity_r2": 0.009950175080270296,
+        "residual_auc": 0.527661,
+        "residual_auc_lo": 0.5020869441358533,
+        "residual_auc_hi": 0.5521956472697948,
+        "matched_auc_mean": 0.5289921518721337,
+        "matched_auc_std": 0.002801829508386172,
+        "matched_pairs_mean": 913.6,
+        "matched_max_feature_imbalance": 0.012359127400316638
+      }
+    }
+  },
+  "pileiid256/pythia-2.8b": {
+    "n": 2000,
+    "feature_auc": {
+      "rare_word_rate": 0.499039,
+      "neg_mean_zipf": 0.503709,
+      "tokens_per_word": 0.5065434999999999,
+      "digit_rate": 0.5255909999999999,
+      "capital_rate": 0.516198
+    },
+    "spearman_within_class": {
+      "rare_word_rate": {
+        "0": -0.14028773286815513,
+        "1": -0.20538991253227815
+      },
+      "neg_mean_zipf": {
+        "0": -0.15835059015100436,
+        "1": -0.23081719089454564
+      },
+      "tokens_per_word": {
+        "0": -0.059447906944030515,
+        "1": -0.1025447799880746
+      },
+      "digit_rate": {
+        "0": 0.29084387010741386,
+        "1": 0.23504867469159083
+      },
+      "capital_rate": {
+        "0": 0.07796636987611791,
+        "1": 0.025724649213938095
+      }
+    },
+    "scores": {
+      "mink_20": {
+        "auc": 0.49606800000000006,
+        "rarity_r2": 0.15746900111411954,
+        "residual_auc": 0.503478,
+        "residual_auc_lo": 0.477458505459666,
+        "residual_auc_hi": 0.5277890847230386,
+        "matched_auc_mean": 0.507101908909827,
+        "matched_auc_std": 0.002105494956270595,
+        "matched_pairs_mean": 925.0,
+        "matched_max_feature_imbalance": 0.023266055733588198
+      },
+      "loss": {
+        "auc": 0.48689600000000005,
+        "rarity_r2": 0.20395205408328587,
+        "residual_auc": 0.49416,
+        "residual_auc_lo": 0.4687169023553219,
+        "residual_auc_hi": 0.5184968073599124,
+        "matched_auc_mean": 0.49702482615814103,
+        "matched_auc_std": 0.0019103641866751902,
+        "matched_pairs_mean": 925.0,
+        "matched_max_feature_imbalance": 0.023266055733588198
+      },
+      "zlib": {
+        "auc": 0.486176,
+        "rarity_r2": 0.21513455542868998,
+        "residual_auc": 0.49732899999999997,
+        "residual_auc_lo": 0.47224565582880806,
+        "residual_auc_hi": 0.5215449195609341,
+        "matched_auc_mean": 0.49906081648926326,
+        "matched_auc_std": 0.0025622771992845797,
+        "matched_pairs_mean": 925.0,
+        "matched_max_feature_imbalance": 0.023266055733588198
+      },
+      "minkpp_20": {
+        "auc": 0.530609,
+        "rarity_r2": 0.044824438096660146,
+        "residual_auc": 0.536351,
+        "residual_auc_lo": 0.5099729996555045,
+        "residual_auc_hi": 0.5614890477640807,
+        "matched_auc_mean": 0.5399639742078923,
+        "matched_auc_std": 0.0044055824383039555,
+        "matched_pairs_mean": 925.0,
+        "matched_max_feature_imbalance": 0.023266055733588198
+      }
+    }
+  }
+}

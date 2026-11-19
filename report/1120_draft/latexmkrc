@@ -1,0 +1,2 @@
+# Overleaf: compile with XeLaTeX (needed for main_ko.tex; main.tex also compiles with it)
+$pdf_mode = 5;
