@@ -1,0 +1,25 @@
+{
+  "model": "EleutherAI/pythia-160m",
+  "docs": "data/pileiid256.jsonl",
+  "eval_lengths": [
+    64,
+    256
+  ],
+  "per_group": 150,
+  "filler": 1000,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "lr": 5e-06,
+  "batch_size": 4,
+  "max_tokens": 512,
+  "device": "mps",
+  "out": "results",
+  "seed": 2,
+  "train_steps": 1038,
+  "first_loss": 3.1452319622039795,
+  "last_loss": 1.8060104846954346,
+  "seconds": 1011.7
+}

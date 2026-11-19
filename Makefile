@@ -3,7 +3,7 @@ REF := EleutherAI/pythia-70m
 # Pythia family = the paper's open, pre-2023 models that fit on a 24GB laptop.
 PYTHIA := EleutherAI/pythia-160m EleutherAI/pythia-410m EleutherAI/pythia-1.4b EleutherAI/pythia-2.8b
 
-.PHONY: setup test smoke official wikimia blind h1-yearmask h1-iid summary all
+.PHONY: setup test smoke official wikimia blind h1-yearmask h1-iid h1-exposure h2 report summary all
 
 setup:            ## create .venv, install deps, pull the official repo submodule
 	bash scripts/setup_env.sh
@@ -39,7 +39,16 @@ h1-iid:           ## H1 discriminating exp: Pile train/test Wikipedia (no tempor
 	done; done
 	$(PY) -m mia.cli.compare_h1
 
+h1-exposure:      ## positive control: inject Pile-test docs 0/1/4/16x into Pythia-160M, 3 seeds
+	$(PY) -m mia.cli.exposure_control --model EleutherAI/pythia-160m --seeds 0 1 2
+
+h2:               ## lexical-rarity check on saved scores (no model re-run)
+	$(PY) -m mia.cli.run_h2 --runs $(foreach L,32 64 128 256,results/wikimia$(L)/pythia-2.8b results/pileiid$(L)/pythia-2.8b)
+
+report:           ## report figures and appendix tables -> report/1120_draft/
+	$(PY) report/1120_draft/make_figures.py
+
 summary:          ## tables -> results/summary/
 	$(PY) -m mia.cli.summarize
 
-all: test official wikimia blind h1-yearmask h1-iid summary
+all: test official wikimia blind h1-yearmask h1-iid h1-exposure h2 summary report

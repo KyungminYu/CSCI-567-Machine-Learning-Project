@@ -14,7 +14,10 @@ report/
 │   └── overleaf_v1030.zip    Overleaf 업로드용: submit_v1030 + proposal + latexmkrc(XeLaTeX), 평평한 구조
 └── 1120_draft/               11/20 보고서 리뷰: 4페이지 전체 초안 (재현 + H1 실험 결과 + H2 논의)
     ├── draft_en_v1120.pdf       11/20 제출용 영문 4페이지 최종본 (표 3개 + H1 그래프 포함)
-    └── draft_ko_v1120.pdf    국문 4페이지 참고본 (팀 검토용)
+    ├── draft_ko_v1120.pdf    국문 4페이지 참고본 (팀 검토용)
+    ├── report_{en,ko}_v1120.pdf  draft 수정본: positive control, rarity 검증, 출처 확인 반영 (변경 내역은 PR 참고)
+    ├── make_figures.py       결과 파일에서 그림(fig_*.pdf/png)과 부록 표를 생성 (make report)
+    └── fig_{h1,exposure}.{pdf,png}  보고서 그림
 ```
 
 Overleaf는 `\input`을 프로젝트 루트 기준으로 찾으므로 zip 안은 하위 폴더 없이 평평하게 둔다.
