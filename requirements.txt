@@ -14,6 +14,7 @@ matplotlib>=3.8
 tqdm>=4.66
 pyyaml>=6.0
 tabulate>=0.9
+zstandard>=0.22
 # Only imported by the official repo (third_party/detect-pretrain-code); never called for HF models.
 openai
 # Dev
