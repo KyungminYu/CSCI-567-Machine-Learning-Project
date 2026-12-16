@@ -72,11 +72,11 @@ Trend with model size, Pile IID & rises (bigger models memorize more~\cite{carli
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig_h1.pdf}
-\caption{\textbf{Min-K\% AUC is lower on Pile IID than on WikiMIA.} \mink{} ($k{=}20$) AUC versus Pythia size, mean $\pm$ s.d.\ over 5 subsamples. Red: WikiMIA (n = 776/542/250/82 for 32/64/128/256 words). Blue: Pile IID (n = 2000). Dotted lines: text-only TF-IDF classifier that never queries the LM. On WikiMIA, both the text-only classifier and the size trend show that the label is predictable from the text itself. On Pile IID, the text-only classifier is at chance (the split is clean), and \mink{} is at chance for every model size and length.}
+\caption{\textbf{Min-K\% AUC is lower on Pile IID than on WikiMIA.} \mink{} ($k{=}20$) AUC versus Pythia size, mean $\pm$ s.d.\ over 5 subsamples. Red: WikiMIA (n = 776/542/250/82 for 32/64/128/256 words). Blue: Pile IID (n = 2000). Dotted lines: text-only TF-IDF classifier that never queries the LM. The text-only signal is much weaker on Pile IID, with a measurable difference at 64 words. Pile IID \mink{} scores stay near chance across models and lengths.}
 \label{fig:h1}
 \end{figure}
 
-\textbf{Sanity check passed.} On Pile IID, the text-only classifiers score $0.51$--$0.56$ (WikiMIA: $0.86$--$0.99$) and the latest-year rule $0.50$--$0.51$. Unlike WikiMIA, the two classes cannot be told apart from surface text.
+\textbf{Text-only diagnostic.} On Pile IID, text classifiers score AUC $0.51$--$0.57$ (WikiMIA: $0.70$--$0.99$) and the latest-year rule scores about $0.50$--$0.51$. At 64 words, TF-IDF reaches $0.553$ (95\% bootstrap CI $[0.529,0.578]$), and bag-of-words reaches $0.565$. The classes retain some text-only separability, though the signal is much weaker than on WikiMIA.
 
 \textbf{Main result (Fig.~\ref{fig:h1}).} On Pile IID, \mink{} AUC lies between $0.48$ and $0.50$ for all 16 model--length pairs. Every 95\% CI contains $0.5$, and TPR at 5\% FPR is $3.4$--$5.8\%$, i.e.\ the 5\% expected by chance. For Pythia-2.8B, the WikiMIA$-$IID gap is $+0.12$ $[0.07,0.17]$, $+0.11$ $[0.06,0.17]$, $+0.17$ $[0.09,0.24]$ and $+0.21$ $[0.08,0.32]$ for 32/64/128/256 words; it excludes zero for every model $\geq$410M. The size trend also disappears. On WikiMIA (64 words), the mean-loss gap between non-members and members grows from $0.050$ (160M) to $0.147$ (2.8B). On Pile IID it stays near zero ($-0.048$ to $-0.024$): bigger models lower the loss of seen and unseen documents \emph{equally} (from 3.3 to 2.4). The best of \emph{any} attack on Pile IID is \mink{}++ at $0.535$ $[0.509,0.559]$ (2.8B, 256 words), a small effect next to WikiMIA's $0.70$.
 

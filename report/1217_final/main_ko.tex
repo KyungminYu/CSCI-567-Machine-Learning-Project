@@ -70,11 +70,11 @@ $\mathrm{MinK}(x)=\frac{1}{|S_k|}\sum_{x_i\in S_k}\log p_\theta(x_i\mid x_{<i})$
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig_h1.pdf}
-\caption{\textbf{Pile IID의 Min-K\% AUC는 WikiMIA보다 낮다.} Pythia 크기별 \mink{}($k{=}20$) AUC, 부분표본 5개의 평균 $\pm$ 표준편차. 빨강: WikiMIA(32/64/128/256단어 각각 n = 776/542/250/82). 파랑: Pile IID(n = 2000). 점선: 언어모델을 쓰지 않는 TF-IDF 텍스트 분류기. WikiMIA에서는 텍스트 분류기와 모델 크기 경향 모두 정답이 텍스트 자체에서 예측 가능함을 보여준다. Pile IID에서는 텍스트 분류기가 찬스 수준이고(split이 깨끗함), \mink{}도 모든 모델 크기와 길이에서 찬스 수준이다.}
+\caption{\textbf{Pile IID의 Min-K\% AUC는 WikiMIA보다 낮다.} Pythia 크기별 \mink{}($k{=}20$) AUC, 부분표본 5개의 평균 $\pm$ 표준편차. 빨강: WikiMIA(32/64/128/256단어 각각 n = 776/542/250/82). 파랑: Pile IID(n = 2000). 점선: 언어모델을 쓰지 않는 TF-IDF 텍스트 분류기. Pile IID에서는 텍스트만으로 분류할 수 있는 신호가 훨씬 약하지만, 64단어에서 일부 남는다. Pile IID의 \mink{} AUC는 실험한 모델과 길이에서 0.5에 가깝다.}
 \label{fig:h1}
 \end{figure}
 
-\textbf{검증 통과.} Pile IID에서 텍스트 분류기는 $0.51$--$0.56$(WikiMIA: $0.86$--$0.99$), 최근 연도 규칙은 $0.50$--$0.51$이다. WikiMIA와 달리 두 클래스를 표면 텍스트로 구분할 수 없다.
+\textbf{텍스트 분류 진단.} Pile IID의 텍스트 분류기 AUC는 $0.51$--$0.57$(WikiMIA: $0.70$--$0.99$)이고, 최근 연도 규칙은 약 $0.50$--$0.51$이다. 64단어에서 TF-IDF는 $0.553$(95\% bootstrap 신뢰구간 $[0.529,0.578]$), bag-of-words는 $0.565$였다. 텍스트만으로 두 클래스를 구분할 수 있는 신호가 남아 있으며, WikiMIA보다 훨씬 약하다.
 
 \textbf{주요 결과(그림~\ref{fig:h1}).} Pile IID에서 \mink{} AUC는 16개 모델--길이 조합 모두에서 $0.48$과 $0.50$ 사이다. 모든 95\% 신뢰구간이 $0.5$를 포함하고, FPR 5\%에서의 TPR은 $3.4$--$5.8\%$로 찬스 기대값인 5\% 수준이다. Pythia-2.8B에서 WikiMIA$-$IID 차이는 32/64/128/256단어에서 각각 $+0.12$ $[0.07,0.17]$, $+0.11$ $[0.06,0.17]$, $+0.17$ $[0.09,0.24]$, $+0.21$ $[0.08,0.32]$이며, 410M 이상의 모든 모델에서 0을 제외한다. 모델 크기 경향도 사라진다. WikiMIA(64단어)에서는 non-member와 member의 평균 loss 차이가 $0.050$(160M)에서 $0.147$(2.8B)로 커진다. Pile IID에서는 0 근처에 머문다($-0.048$ ~ $-0.024$). 큰 모델은 본 문서와 안 본 문서의 loss를 \emph{똑같이} 낮춘다(3.3에서 2.4로). Pile IID에서 \emph{어떤} 공격이든 최고값은 \mink{}++의 $0.535$ $[0.509,0.559]$(2.8B, 256단어)로, WikiMIA의 $0.70$에 비하면 작은 효과다.
 
