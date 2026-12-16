@@ -36,7 +36,7 @@ $\mathrm{MinK}(x)=\frac{1}{|S_k|}\sum_{x_i\in S_k}\log p_\theta(x_i\mid x_{<i})$
 
 \textbf{What is not.}
 \begin{enumerate}
-\item \textbf{Membership and date are confounded by construction.} In WikiMIA every member is old and every non-member is new, so any signal that tracks \emph{date} also tracks the label. A text-only classifier that never queries the LM (TF-IDF + logistic regression, out-of-fold) reaches AUC $0.86$--$0.99$, far above \mink{} ($0.61$--$0.70$). A one-line rule, ``score = $-$(latest year mentioned)'', reaches $0.93$--$0.97$. Masking every 4-digit year kills the rule ($0.50$), but TF-IDF still scores $0.70$--$0.86$, so the date signal is not just the explicit years. Masking also lowers \mink{} itself, significantly at 32 and 64 words (paired $\Delta$AUC $+0.066$ and $+0.027$, CIs exclude 0) but not at 128 or 256 words (Appendix~\ref{app:yearmask}).
+\item \textbf{Membership and date are confounded by construction.} In WikiMIA every member is old and every non-member is new, so any signal that tracks \emph{date} also tracks the label. A text-only classifier that never queries the LM (TF-IDF + logistic regression, out-of-fold) reaches AUC $0.86$--$0.99$, far above \mink{} ($0.61$--$0.70$). A one-line rule, ``score = $-$(latest year mentioned)'', reaches $0.93$--$0.97$. Masking every 4-digit year kills the rule ($0.50$), but TF-IDF still scores $0.70$--$0.86$, so the date signal is not just the explicit years. Masking lowers \mink{} AUC by $0.066$ and $0.027$ at 32 and 64 words. The 128-word paired interval spans zero, and the 256-word interval is borderline (Appendix~\ref{app:yearmask}).
 \item \textbf{The size and length trends do not separate the explanations.} A larger model knows more about the pre-2020 world, so it should find old articles easier than new ones even if it never saw those exact articles. Longer texts give more chances to mention post-cutoff names and dates. Both trends are therefore predicted by memorization \emph{and} by date shift.
 \item \textbf{No experiment holds the date fixed.} The paper's other settings (books, contamination) also compare old to new or seen to synthetic text, so none isolates exposure from the passage of time.
 \end{enumerate}
@@ -82,6 +82,8 @@ Trend with model size, Pile IID & rises (bigger models memorize more~\cite{carli
 
 \textbf{Positive control (Appendix~\ref{app:exposure}).} Injected documents become more detectable as exposure increases. Against the 0$\times$ group, \mink{} AUC at 1/4/16 exposures is $0.62\pm0.04$/$0.81\pm0.02$/$0.99\pm0.00$ for 64 words and $0.69\pm0.04$/$0.91\pm0.03$/$1.00\pm0.00$ for 256 words (mean $\pm$ s.d., 3 seeds). The pipeline detects recent, controlled training exposure. That setting differs from natural exposure during pretraining.
 
+\textbf{Length on the same documents.} WikiMIA's length buckets contain different sets of articles. For the 82 documents present at all four lengths, the Pythia-2.8B AUC increase from 32 to 256 words is $0.032$ (paired 95\% CI $[-0.102,0.164]$). The estimate is uncertain when the documents are held fixed (Appendix~\ref{app:matched-length}).
+
 \textbf{Verdict.} WikiMIA shows a higher \mink{} AUC than the same-period Pile comparison. The results support a contribution from temporal distribution shift, alongside potential differences in article selection and exposure.
 
 %=====================================================================
@@ -90,7 +92,7 @@ Trend with model size, Pile IID & rises (bigger models memorize more~\cite{carli
 
 \textbf{What we are unsure about.}
 (i) \emph{Exposure strength.} WikiMIA's prominent events may recur in news and web text. Part of its signal could reflect repeated exposure. The positive control uses a short continued-training run, so its one-exposure result describes that intervention.
-(ii) \emph{Near-duplicates.} Overlap between the Pile's train and test texts can make membership labels ambiguous and weaken the measured AUC. We did not deduplicate against the full Pile. MIMIR independently reports \mink{} AUC $0.488$--$0.517$ on same-period Wikipedia versus $0.648$--$0.719$ on a temporally shifted Wikipedia benchmark (Pythia-dedup 160M--12B, Tables~1 and~3)~\cite{duan2024}.
+(ii) \emph{Near-duplicates.} Overlap between the Pile's train and test texts can make membership labels ambiguous and weaken the measured AUC. Deduplication against the full Pile remains unverified. MIMIR independently reports \mink{} AUC $0.488$--$0.517$ on same-period Wikipedia versus $0.648$--$0.719$ on a temporally shifted Wikipedia benchmark (Pythia-dedup 160M--12B, Tables~1 and~3)~\cite{duan2024}.
 (iii) \emph{Scale.} We stop at 2.8B parameters and at the Pythia family, whose training data is public; larger models may memorize more.
 
 \textbf{With more compute} we would apply the 13-gram filter, add Pythia-6.9B/12B, and inject documents into a pretraining-like run at several points in training, to measure how many \emph{natural} exposures make a document detectable.
@@ -98,6 +100,7 @@ Trend with model size, Pile IID & rises (bigger models memorize more~\cite{carli
 \textbf{What we learned about reading papers.} A strong number on a benchmark is only as meaningful as the benchmark's construction. The most useful question was not ``does the method work?'' but ``what else differs between the two classes?'' A model-free baseline answered it in minutes.
 
 %=====================================================================
+\clearpage
 \begin{thebibliography}{10}\small\setlength{\itemsep}{0pt}
 \bibitem{shi2024} W.~Shi, A.~Ajith, M.~Xia, Y.~Huang, D.~Liu, T.~Blevins, D.~Chen, L.~Zettlemoyer. Detecting Pretraining Data from Large Language Models. \emph{ICLR}, 2024. arXiv:2310.16789.
 \bibitem{duan2024} M.~Duan, A.~Suri, N.~Mireshghallah, S.~Min, W.~Shi, L.~Zettlemoyer, Y.~Tsvetkov, Y.~Choi, D.~Evans, H.~Hajishirzi. Do Membership Inference Attacks Work on Large Language Models? \emph{COLM}, 2024. arXiv:2402.07841.
@@ -121,6 +124,7 @@ Trend with model size, Pile IID & rises (bigger models memorize more~\cite{carli
 \textbf{Pile IID construction:} first 2000 qualifying Wikipedia (en) documents in \texttt{train/00.jsonl.zst} and in \texttt{test.jsonl.zst}; 1000 per class sampled at random (seed 0).
 
 \section{Full Pile IID vs.\ WikiMIA results}
+
 \input{tab_h1_full}
 
 \section{Year masking on WikiMIA}\label{app:yearmask}
@@ -137,17 +141,35 @@ TF-IDF + LR (no LM) & 0.988 & 0.989 & 0.955 & 0.860\\
 \smallskip
 Replacing every year with ``that year'' removes the explicit date cue but leaves topic, entities and phrasing. The text-only classifier keeps most of its accuracy, so year masking alone cannot make WikiMIA date-neutral. This is why we built a new split instead.
 
+For each length, we paired \mink{} scores before and after masking and computed percentile 95\% intervals by resampling documents together (2,000 draws with NumPy seed 0). Positive differences mean masking lowered AUC.
+
+\input{tab_yearmask_ci}
+
+At 256 words, using 10,000 draws with the same seed gives $[0.00063,0.07486]$. Both lower bounds are very close to zero. We treat this result as borderline.
+
 \section{Lexical-rarity check (second alternative)}\label{app:rarity}
 We tested whether \mink{} simply tracks rarity, using five LM-free features: share of words with Zipf frequency $<3$ (\texttt{wordfreq}), negative mean Zipf frequency, tokenizer pieces per word, digit rate, and rate of capitalized non-initial words.
+
 \input{tab_rarity}
+
 The ``residual'' column is \mink{} after removing a label-blind 5-fold linear fit on the features. ``Matched'' uses 1:1 propensity matching on the features (caliper 0.1 s.d.\ of the logit), mean $\pm$ s.d.\ over 5 matching orders. Neither control moves \mink{} toward 0.5 on WikiMIA. One caveat: \texttt{wordfreq} frequencies come from recent corpora, not from the 2020 training data.
 
+\clearpage
 \section{Positive control: exposure dose}\label{app:exposure}
-\begin{figure}[h]\centering
+\begin{figure}[!ht]\centering
 \includegraphics[width=0.75\linewidth]{fig_exposure.pdf}
 \caption{Pythia-160M after continued training in which disjoint groups of Pile-test documents are seen 0/1/4/16 times. The y-axis is \mink{} AUC of each group against the 0$\times$ group (mean $\pm$ s.d., 3 seeds). Dashed lines show the same model on WikiMIA (red) and Pile IID (blue).}
 \end{figure}
+
 \input{tab_exposure}
+
 Fine-tuning overstates what natural pretraining exposure leaves behind: the run is short, and the injected documents are seen recently. We therefore read this as ``the pipeline detects documents the model has learned'', not as a calibration of single-exposure memorization in pretraining.
+
+\section{WikiMIA length sensitivity on matched documents}\label{app:matched-length}
+We matched the 82 documents in WikiMIA-256 (51 members, 31 non-members) to shorter scored excerpts by exact whitespace-normalized prefixes and membership labels. We used saved Pythia-2.8B scores with $k{=}20$. For each contrast we resampled matched documents within each label (3,000 draws, Python seed 567), using the same draws for both lengths. The table reports 256-word AUC minus the shorter-length AUC.
+
+\input{tab_matched_length}
+
+The paired intervals all contain zero. This checks sensitivity to changes in the document set and applies to documents long enough to enter the 256-word bucket.
 
 \end{document}
