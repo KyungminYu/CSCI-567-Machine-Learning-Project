@@ -54,7 +54,7 @@ $\mathrm{MinK}(x)=\frac{1}{|S_k|}\sum_{x_i\in S_k}\log p_\theta(x_i\mid x_{<i})$
 \section{실험 설계}
 \textbf{아이디어.} 같은 모델, 점수 산식, 발췌 길이로 WikiMIA의 사건 문서와 같은 시기의 Pile Wikipedia 분할을 비교한다. 두 벤치마크는 문서 선택, 발췌문 구성, 학습 포함 여부를 정하는 기준도 다르다. 이 비교는 날짜로 나누지 않은 Pile Wikipedia에서 탐지 신호가 유지되는지 살핀다.
 
-\textbf{Pile IID 벤치마크.} Pythia는 Pile의 train split으로 학습했다~\cite{gao2020,biderman2023}. Pile 제작자는 하나의 2020년 Wikipedia 덤프를 \emph{무작위로} train과 test로 나눴으므로, 두 split은 같은 시기를 다룬다. Pile-train Wikipedia(en)에서 \textbf{member}를, Pile-test Wikipedia(en)에서 \textbf{non-member}를 각각 1000개씩 가져왔다. MIMIR이 정제한 버전~\cite{duan2024}은 접근 승인이 필요해서 공개 미러인 \texttt{pile-uncopyrighted}를 사용했다. 제목 줄을 지우고 256단어 이상인 문서만 남긴 뒤, 각 문서를 앞에서부터 32/64/128/256단어로 잘랐다. 두 클래스의 발췌 길이를 맞추고 길이별 실험에는 같은 문서를 사용했다.
+\textbf{Pile IID 벤치마크.} Pythia는 Pile의 train split으로 학습했다~\cite{gao2020,biderman2023}. Pile 제작자는 하나의 2020년 Wikipedia 덤프를 \emph{무작위로} train과 test로 나눴으므로, 두 split은 같은 시기를 다룬다. Pile-train Wikipedia(en)에서 \textbf{member}를, Pile-test Wikipedia(en)에서 \textbf{non-member}를 각각 1000개씩 가져왔다. MIMIR이 정제한 버전~\cite{duan2024}은 접근 승인이 필요해서 공개 미러인 \texttt{pile-uncopyrighted}~\cite{pilemirror}를 사용했다. 제목 줄을 지우고 256단어 이상인 문서만 남긴 뒤, 각 문서를 앞에서부터 32/64/128/256단어로 잘랐다. 두 클래스의 발췌 길이를 맞추고 길이별 실험에는 같은 문서를 사용했다.
 
 \textbf{예측표.}\\[2pt]
 {\small\centering
@@ -109,11 +109,13 @@ $\mathrm{MinK}(x)=\frac{1}{|S_k|}\sum_{x_i\in S_k}\log p_\theta(x_i\mid x_{<i})$
 \bibitem{duan2024} M.~Duan, A.~Suri, N.~Mireshghallah, S.~Min, W.~Shi, L.~Zettlemoyer, Y.~Tsvetkov, Y.~Choi, D.~Evans, H.~Hajishirzi. Do Membership Inference Attacks Work on Large Language Models? \emph{COLM}, 2024. arXiv:2402.07841.
 \bibitem{das2024} D.~Das, J.~Zhang, F.~Tram\`er. Blind Baselines Beat Membership Inference Attacks for Foundation Models. \emph{DATA-FM Workshop at ICLR}, 2025. arXiv:2406.16201.
 \bibitem{meeus2024} M.~Meeus, I.~Shilov, S.~Jain, M.~Faysse, M.~Rei, Y.-A.~de~Montjoye. SoK: Membership Inference Attacks on LLMs are Rushing Nowhere (and How to Fix It). \emph{SaTML}, 2025. arXiv:2406.17975.
-\bibitem{maini2024} P.~Maini, H.~Jia, N.~Papernot, A.~Dziedzic. LLM Dataset Inference: Did You Train on My Dataset? arXiv:2406.06443, 2024.
+\bibitem{maini2024} P.~Maini, H.~Jia, N.~Papernot, A.~Dziedzic. LLM Dataset Inference: Did You Train on My Dataset? \href{https://proceedings.neurips.cc/paper_files/paper/2024/hash/e01519b47118e2f51aa643151350c905-Abstract-Conference.html}{\emph{NeurIPS}, 2024}. arXiv:2406.06443.
 \bibitem{zhang2024} J.~Zhang, J.~Sun, E.~Yeats, Y.~Ouyang, M.~Kuo, J.~Zhang, H.~F.~Yang, H.~Li. Min-K\%++: Improved Baseline for Detecting Pre-Training Data from Large Language Models. \emph{ICLR}, 2025. arXiv:2404.02936.
 \bibitem{biderman2023} S.~Biderman et al. Pythia: A Suite for Analyzing Large Language Models Across Training and Scaling. \emph{ICML}, 2023.
 \bibitem{gao2020} L.~Gao et al. The Pile: An 800GB Dataset of Diverse Text for Language Modeling. arXiv:2101.00027, 2020.
 \bibitem{carlini2023} N.~Carlini, D.~Ippolito, M.~Jagielski, K.~Lee, F.~Tram\`er, C.~Zhang. Quantifying Memorization Across Neural Language Models. \emph{ICLR}, 2023.
+\bibitem{pilemirror} monology. \emph{pile-uncopyrighted} [dataset]. \href{https://huggingface.co/datasets/monology/pile-uncopyrighted}{Hugging Face}.
+\bibitem{wordfreq} R.~Speer. \emph{wordfreq} v3.0 [software]. Zenodo, 2022. \href{https://doi.org/10.5281/zenodo.7199437}{doi:10.5281/zenodo.7199437}.
 \end{thebibliography}
 
 %=====================================================================
@@ -155,11 +157,11 @@ TF-IDF + LR (언어모델 없음) & 0.988 & 0.989 & 0.955 & 0.860\\
 256단어에서 같은 seed로 10,000회 재표집하면 신뢰구간은 $[0.00063,0.07486]$이다. 두 하한 모두 0에 매우 가까우므로 경계선 결과로 해석한다.
 
 \section{어휘 희귀성 검증 (두 번째 대안)}\label{app:rarity}
-\mink{}가 단지 희귀성을 반영하는지 확인하기 위해 언어모델 없이 계산한 다섯 가지 피처를 사용했다: Zipf 빈도 $<3$인 단어 비율(\texttt{wordfreq}), 평균 Zipf 빈도의 음수, 단어당 토크나이저 조각 수, 숫자 비율, 문장 첫 단어가 아닌 대문자 단어 비율.
+\mink{}가 단지 희귀성을 반영하는지 확인하기 위해 언어모델 없이 계산한 다섯 가지 피처를 사용했다: Zipf 빈도 $<3$인 단어 비율(\texttt{wordfreq}~\cite{wordfreq}), 평균 Zipf 빈도의 음수, 단어당 토크나이저 조각 수, 숫자 비율, 문장 첫 단어가 아닌 대문자 단어 비율.
 
 \input{tab_rarity}
 
-``residual'' 열은 정답을 쓰지 않는 5-fold 선형 회귀로 피처 영향을 제거한 뒤의 \mink{}다. ``matched''는 피처에 대한 1:1 propensity 매칭(caliper: logit 표준편차의 0.1배) 결과로, 매칭 순서 5개의 평균 $\pm$ 표준편차다. 어느 통제도 WikiMIA에서 \mink{}를 0.5 쪽으로 움직이지 않는다. 주의할 점: \texttt{wordfreq}의 빈도는 2020년 학습 데이터가 아니라 최근 코퍼스 기준이다.
+``residual'' 열은 정답을 쓰지 않는 5-fold 선형 회귀로 피처 영향을 제거한 뒤의 \mink{}다. ``matched''는 피처에 대한 1:1 propensity 매칭(caliper: logit 표준편차의 0.1배) 결과로, 매칭 순서 5개의 평균 $\pm$ 표준편차다. 어느 통제도 WikiMIA에서 \mink{}를 0.5 쪽으로 움직이지 않는다. \texttt{wordfreq}는 여러 외부 코퍼스에서 단어 빈도를 추정한다~\cite{wordfreq}.
 
 \clearpage
 \section{Positive control: 노출 횟수}\label{app:exposure}

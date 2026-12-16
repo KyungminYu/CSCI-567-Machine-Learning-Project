@@ -56,7 +56,7 @@ Prior work raised related concerns about post-hoc membership benchmarks~\cite{du
 \section{Experimental design}
 \textbf{Idea.} We compare WikiMIA's event articles with a same-period Wikipedia split from the Pile while holding the models, scoring methods and nominal excerpt lengths fixed. The benchmarks also differ in article selection, excerpt construction and membership labels. The comparison tests whether the signal persists on Pile Wikipedia without a date-based split.
 
-\textbf{Pile IID benchmark.} Pythia was trained on the train split of the Pile~\cite{gao2020,biderman2023}. The Pile's authors split a single 2020 Wikipedia dump into train and test \emph{at random}, so both splits cover the same time period. We take \textbf{members} from Pile-train Wikipedia (en) and \textbf{non-members} from Pile-test Wikipedia (en), 1000 each. These come from the public \texttt{pile-uncopyrighted} mirror, because the curated MIMIR version~\cite{duan2024} is gated. We drop the title line and keep documents with $\geq$256 words. Each document is then cut to its first 32/64/128/256 words, so the two classes have the same excerpt lengths and the sampled documents are held fixed across lengths.
+\textbf{Pile IID benchmark.} Pythia was trained on the train split of the Pile~\cite{gao2020,biderman2023}. The Pile's authors split a single 2020 Wikipedia dump into train and test \emph{at random}, so both splits cover the same time period. We take \textbf{members} from Pile-train Wikipedia (en) and \textbf{non-members} from Pile-test Wikipedia (en), 1000 each. These come from the public \texttt{pile-uncopyrighted} mirror~\cite{pilemirror}, because the curated MIMIR version~\cite{duan2024} is gated. We drop the title line and keep documents with $\geq$256 words. Each document is then cut to its first 32/64/128/256 words, so the two classes have the same excerpt lengths and the sampled documents are held fixed across lengths.
 
 \textbf{Prediction table.}\\[2pt]
 {\small\centering
@@ -111,11 +111,13 @@ Trend with model size, Pile IID & rises (bigger models memorize more~\cite{carli
 \bibitem{duan2024} M.~Duan, A.~Suri, N.~Mireshghallah, S.~Min, W.~Shi, L.~Zettlemoyer, Y.~Tsvetkov, Y.~Choi, D.~Evans, H.~Hajishirzi. Do Membership Inference Attacks Work on Large Language Models? \emph{COLM}, 2024. arXiv:2402.07841.
 \bibitem{das2024} D.~Das, J.~Zhang, F.~Tram\`er. Blind Baselines Beat Membership Inference Attacks for Foundation Models. \emph{DATA-FM Workshop at ICLR}, 2025. arXiv:2406.16201.
 \bibitem{meeus2024} M.~Meeus, I.~Shilov, S.~Jain, M.~Faysse, M.~Rei, Y.-A.~de~Montjoye. SoK: Membership Inference Attacks on LLMs are Rushing Nowhere (and How to Fix It). \emph{SaTML}, 2025. arXiv:2406.17975.
-\bibitem{maini2024} P.~Maini, H.~Jia, N.~Papernot, A.~Dziedzic. LLM Dataset Inference: Did You Train on My Dataset? arXiv:2406.06443, 2024.
+\bibitem{maini2024} P.~Maini, H.~Jia, N.~Papernot, A.~Dziedzic. LLM Dataset Inference: Did You Train on My Dataset? \href{https://proceedings.neurips.cc/paper_files/paper/2024/hash/e01519b47118e2f51aa643151350c905-Abstract-Conference.html}{\emph{NeurIPS}, 2024}. arXiv:2406.06443.
 \bibitem{zhang2024} J.~Zhang, J.~Sun, E.~Yeats, Y.~Ouyang, M.~Kuo, J.~Zhang, H.~F.~Yang, H.~Li. Min-K\%++: Improved Baseline for Detecting Pre-Training Data from Large Language Models. \emph{ICLR}, 2025. arXiv:2404.02936.
 \bibitem{biderman2023} S.~Biderman et al. Pythia: A Suite for Analyzing Large Language Models Across Training and Scaling. \emph{ICML}, 2023.
 \bibitem{gao2020} L.~Gao et al. The Pile: An 800GB Dataset of Diverse Text for Language Modeling. arXiv:2101.00027, 2020.
 \bibitem{carlini2023} N.~Carlini, D.~Ippolito, M.~Jagielski, K.~Lee, F.~Tram\`er, C.~Zhang. Quantifying Memorization Across Neural Language Models. \emph{ICLR}, 2023.
+\bibitem{pilemirror} monology. \emph{pile-uncopyrighted} [dataset]. \href{https://huggingface.co/datasets/monology/pile-uncopyrighted}{Hugging Face}.
+\bibitem{wordfreq} R.~Speer. \emph{wordfreq} v3.0 [software]. Zenodo, 2022. \href{https://doi.org/10.5281/zenodo.7199437}{doi:10.5281/zenodo.7199437}.
 \end{thebibliography}
 
 %=====================================================================
@@ -157,11 +159,11 @@ For each length, we paired \mink{} scores before and after masking and computed 
 At 256 words, using 10,000 draws with the same seed gives $[0.00063,0.07486]$. Both lower bounds are very close to zero. We treat this result as borderline.
 
 \section{Lexical-rarity check (second alternative)}\label{app:rarity}
-We tested whether \mink{} simply tracks rarity, using five LM-free features: share of words with Zipf frequency $<3$ (\texttt{wordfreq}), negative mean Zipf frequency, tokenizer pieces per word, digit rate, and rate of capitalized non-initial words.
+We tested whether \mink{} simply tracks rarity, using five LM-free features: share of words with Zipf frequency $<3$ (\texttt{wordfreq}~\cite{wordfreq}), negative mean Zipf frequency, tokenizer pieces per word, digit rate, and rate of capitalized non-initial words.
 
 \input{tab_rarity}
 
-The ``residual'' column is \mink{} after removing a label-blind 5-fold linear fit on the features. ``Matched'' uses 1:1 propensity matching on the features (caliper 0.1 s.d.\ of the logit), mean $\pm$ s.d.\ over 5 matching orders. Neither control moves \mink{} toward 0.5 on WikiMIA. One caveat: \texttt{wordfreq} frequencies come from recent corpora, not from the 2020 training data.
+The ``residual'' column is \mink{} after removing a label-blind 5-fold linear fit on the features. ``Matched'' uses 1:1 propensity matching on the features (caliper 0.1 s.d.\ of the logit), mean $\pm$ s.d.\ over 5 matching orders. Neither control moves \mink{} toward 0.5 on WikiMIA. \texttt{wordfreq} estimates frequencies from multiple external corpora~\cite{wordfreq}.
 
 \clearpage
 \section{Positive control: exposure dose}\label{app:exposure}
