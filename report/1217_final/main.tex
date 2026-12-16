@@ -30,7 +30,11 @@ $\mathrm{MinK}(x)=\frac{1}{|S_k|}\sum_{x_i\in S_k}\log p_\theta(x_i\mid x_{<i})$
 
 %=====================================================================
 \section{The evidence and its weak points}
-\textbf{Load-bearing experiment.} Most results come from WikiMIA, a benchmark the paper introduces. Members are Wikipedia event articles from \emph{before 2017}, and non-members are articles about events \emph{from 2023 onward}, which postdate the models' training data. Table~1 of the paper reports AUC 0.67 for \mink{} on Pythia-2.8B versus 0.61 for the loss baseline. Section~4.4 (Fig.~2) adds that AUC rises with model size (LLaMA 7B--65B) and text length, and interprets these trends as evidence of memorization. We first reproduced this with the authors' unchanged code (Pythia-2.8B target, Pythia-70M reference, Apple MPS). We obtained \mink{} AUC $0.669$ on 128-word texts (paper: $0.67$), and Zlib, Lowercase and Ref all lie within $0.02$ of the paper. Our batched scorer agrees with the official token scores within the unit test tolerance. Later analyses use our scorer (Appendix~\ref{app:reproduction}).
+\textbf{Load-bearing experiment.} Most results come from WikiMIA, a benchmark the paper introduces. Members are Wikipedia event articles from \emph{before 2017}, and non-members are articles about events \emph{from 2023 onward}, which postdate the models' training data. Table~1 of the paper reports AUC 0.67 for \mink{} on Pythia-2.8B versus 0.61 for the loss baseline. Section~4.4 (Fig.~2) adds that AUC rises with model size (LLaMA 7B--65B) and text length, and interprets these trends as evidence of memorization. We first reproduced this with the authors' unchanged code (Pythia-2.8B target, Pythia-70M reference, Apple MPS). We obtained \mink{} AUC $0.669$ on 128-word texts (paper: $0.67$), and Zlib, Lowercase and Ref all lie within $0.02$ of the paper. Our batched scorer agrees with the official token scores within the unit test tolerance. Later analyses use our scorer (Appendix~\ref{app:setup}).
+
+\textbf{Reproduction results.} Our 128-word run gives \mink{} AUC 0.6685 versus the published 0.67. At the 5\% FPR operating point, Zlib has higher TPR (18.71\% versus 13.67\%). Shi et al.~\cite{shi2024} report Tables~1 and~6 without a length bucket. Neighbor was outside our run. See Appendix~\ref{app:setup} for the metric convention and commands.
+
+\input{tab_reproduction}
 
 \textbf{What is convincing.} The reproduction is tight, the baselines come from the same codebase, and the gains appear across several models. The advantage over cheap baselines is smaller than the headline suggests, though: a paired bootstrap on the same examples finds \mink{} $-$ loss significant only at 64 and 128 words ($+0.03$, $+0.04$), and \mink{} $-$ Zlib never significant (Pythia-2.8B).
 
@@ -87,6 +91,7 @@ Trend with model size, Pile IID & rises (bigger models memorize more~\cite{carli
 \textbf{Verdict.} WikiMIA shows a higher \mink{} AUC than the same-period Pile comparison. The results support a contribution from temporal distribution shift, alongside potential differences in article selection and exposure.
 
 %=====================================================================
+\clearpage
 \section{Discussion and limitations}
 \textbf{Conclusion.} We reproduce the high WikiMIA AUC. Year masking shows that changing an explicit temporal cue can lower \mink{} AUC. On same-period Pile Wikipedia, \mink{} stays close to chance for the tested models and lengths. Differences in document selection and exposure limit how much of the benchmark gap we can attribute to time. We also checked a second alternative, that \mink{} merely tracks lexical rarity. LM-free rarity features (word frequency, tokens per word, digit and capital rates) barely predict WikiMIA labels (best single feature: AUC $0.53$--$0.56$ for the three lengths with $n\geq250$), explain only ${\leq}10\%$ of the variance in \mink{}, and \mink{} keeps its AUC after rarity matching (Appendix~\ref{app:rarity}). The measured rarity features explain little of the observed WikiMIA performance.
 
@@ -116,12 +121,16 @@ Trend with model size, Pile IID & rises (bigger models memorize more~\cite{carli
 %=====================================================================
 \clearpage
 \appendix
-\section{Setup details and code}
+\section{Setup details and code}\label{app:setup}
 \textbf{Code:} \url{https://github.com/KyungminYu/CSCI-567-Machine-Learning-Project}. Run \texttt{make official} (authors' code), \texttt{make wikimia}, \texttt{make blind}, \texttt{make h1-yearmask}, \texttt{make h1-iid}, and \texttt{mia-exposure} for the positive control. The authors' repository is included unchanged as a submodule. Per-example scores for every run are saved, so all tables and figures are regenerated without re-running models.
 \textbf{Hardware:} Apple M5, 32\,GB unified memory (MPS backend); fp16 inference, fp32 fine-tuning.
 \textbf{Scoring:} one forward pass per text without special tokens, as in the official code; token $t$ is scored by $\log p(x_t\mid x_{<t})$ for $t\ge 2$.
 \textbf{Text-only classifiers:} TF-IDF (1--2-grams, sublinear tf) + logistic regression ($C{=}10$), and bag-of-words + multinomial naive Bayes, both scored out-of-fold (5-fold stratified, seed 0).
 \textbf{Pile IID construction:} first 2000 qualifying Wikipedia (en) documents in \texttt{train/00.jsonl.zst} and in \texttt{test.jsonl.zst}; 1000 per class sampled at random (seed 0).
+
+\textbf{TPR convention.} The official \texttt{auc.txt} labels these values \texttt{TPR@0.1\%FPR}. The pinned \href{https://github.com/swj0419/detect-pretrain-code/blob/a5048f93c4fa6491aab0638bb3e6fd5a662d7698/src/eval.py#L30-L65}{evaluator} actually takes the last ROC point with $\mathrm{FPR}<0.05$. The table uses the implemented 5\% threshold and converts the recorded fractions to percentages. The published values come from Table~6.
+
+\textbf{Rerun.} After \texttt{make setup}, run \texttt{make official} from the repository root. The existing output for this comparison is the \texttt{auc.txt} file under \texttt{results/official/wikimia128/}.
 
 \section{Full Pile IID vs.\ WikiMIA results}
 
@@ -171,15 +180,5 @@ We matched the 82 documents in WikiMIA-256 (51 members, 31 non-members) to short
 \input{tab_matched_length}
 
 The paired intervals all contain zero. This checks sensitivity to changes in the document set and applies to documents long enough to enter the 256-word bucket.
-
-\clearpage
-\section{Official-code reproduction on WikiMIA}\label{app:reproduction}
-The table compares the published Pythia-2.8B results for original WikiMIA examples (Shi et al., Tables~1 and~6~\cite{shi2024}) with our run of the authors' code on 128-word excerpts. The published tables do not specify a length bucket. Our reference model was Pythia-70M. We did not run the Neighbor baseline.
-
-\input{tab_reproduction}
-
-\textbf{TPR convention.} The official \texttt{auc.txt} labels these values \texttt{TPR@0.1\%FPR}. The pinned \href{https://github.com/swj0419/detect-pretrain-code/blob/a5048f93c4fa6491aab0638bb3e6fd5a662d7698/src/eval.py#L30-L65}{evaluator} actually takes the last ROC point with $\mathrm{FPR}<0.05$. The table uses the implemented 5\% threshold and converts the recorded fractions to percentages. The published values come from Table~6.
-
-\textbf{Rerun.} After \texttt{make setup}, run \texttt{make official} from the repository root. The existing output for this comparison is the \texttt{auc.txt} file under \texttt{results/official/wikimia128/}.
 
 \end{document}
