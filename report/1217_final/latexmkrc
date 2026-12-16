@@ -1,0 +1,2 @@
+# Overleaf: use XeLaTeX for both main.tex and main_ko.tex.
+$pdf_mode = 5;

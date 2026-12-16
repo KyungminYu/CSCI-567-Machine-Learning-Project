@@ -5,7 +5,7 @@
 \ifPDFTeX\usepackage[T1]{fontenc}\usepackage{lmodern}\else\usepackage{fontspec}\fi
 \usepackage{microtype}
 \usepackage{amsmath,booktabs,graphicx,enumitem,longtable,xcolor}
-\graphicspath{{../1120_draft/}}
+\graphicspath{{./}{../1120_draft/}}
 \usepackage[colorlinks,linkcolor=black,citecolor=blue!50!black,urlcolor=blue!60!black]{hyperref}
 \setlist{nosep,leftmargin=1.3em}
 \setlength{\parskip}{3pt}
@@ -30,7 +30,7 @@ $\mathrm{MinK}(x)=\frac{1}{|S_k|}\sum_{x_i\in S_k}\log p_\theta(x_i\mid x_{<i})$
 
 %=====================================================================
 \section{The evidence and its weak points}
-\textbf{Load-bearing experiment.} Most results come from WikiMIA, a benchmark the paper introduces. Members are Wikipedia event articles from \emph{before 2017}, and non-members are articles about events from \emph{from 2023 onward}, which postdate the models' training data. Table~1 of the paper reports AUC 0.67 for \mink{} on Pythia-2.8B versus 0.61 for the loss baseline. Section~4.4 (Fig.~2) adds that AUC rises with model size (LLaMA 7B--65B) and text length, and interprets these trends as evidence of memorization. We first reproduced this with the authors' unchanged code (Pythia-2.8B target, Pythia-70M reference, Apple MPS). We obtained \mink{} AUC $0.669$ on 128-word texts (paper: $0.67$), and Zlib, Lowercase and Ref all lie within $0.02$ of the paper. Our own batched reimplementation matches the official scorer exactly (unit-tested), so all later numbers use it.
+\textbf{Load-bearing experiment.} Most results come from WikiMIA, a benchmark the paper introduces. Members are Wikipedia event articles from \emph{before 2017}, and non-members are articles about events \emph{from 2023 onward}, which postdate the models' training data. Table~1 of the paper reports AUC 0.67 for \mink{} on Pythia-2.8B versus 0.61 for the loss baseline. Section~4.4 (Fig.~2) adds that AUC rises with model size (LLaMA 7B--65B) and text length, and interprets these trends as evidence of memorization. We first reproduced this with the authors' unchanged code (Pythia-2.8B target, Pythia-70M reference, Apple MPS). We obtained \mink{} AUC $0.669$ on 128-word texts (paper: $0.67$), and Zlib, Lowercase and Ref all lie within $0.02$ of the paper. Our batched scorer agrees with the official token scores within the unit test tolerance. Later analyses use our scorer (Appendix~\ref{app:reproduction}).
 
 \textbf{What is convincing.} The reproduction is tight, the baselines come from the same codebase, and the gains appear across several models. The advantage over cheap baselines is smaller than the headline suggests, though: a paired bootstrap on the same examples finds \mink{} $-$ loss significant only at 64 and 128 words ($+0.03$, $+0.04$), and \mink{} $-$ Zlib never significant (Pythia-2.8B).
 
@@ -63,7 +63,7 @@ Text-only classifier, Pile IID & $\approx0.5$ (sanity check; same prediction) & 
 Trend with model size, Pile IID & rises (bigger models memorize more~\cite{carlini2023}) & flat\\\bottomrule
 \end{tabular}\par}
 
-\textbf{Models and metrics.} We use Pythia 160M, 410M, 1.4B and 2.8B (fp16; Pythia-70M as reference), and the following baselines from the paper: loss, Zlib, Lowercase, Ref and \mink{} for $k\in\{5,\dots,60\}$, plus \mink{}++~\cite{zhang2024}. We report AUC and TPR at 5\% FPR. Scoring involves no training, so there are no training seeds. Instead, the \textbf{error bars} are the s.d.\ of AUC over 5 stratified 50\% subsamples (seeds 0--4), the \textbf{intervals} are 95\% bootstrap CIs (1000 resamples), and the WikiMIA$-$IID gap gets its own bootstrap CI (2000 resamples, each benchmark resampled independently, since they contain different texts).
+\textbf{Models and metrics.} We use Pythia 160M, 410M, 1.4B and 2.8B (fp16; Pythia-70M as reference), and the following baselines from the paper: loss, Zlib, Lowercase, Ref and \mink{} for $k\in\{5,\dots,60\}$, plus \mink{}++~\cite{zhang2024}. We report AUC and TPR at 5\% FPR. The Neighbor baseline was outside our reproduction scope. Scoring involves no training, so there are no training seeds. Instead, the \textbf{error bars} are the s.d.\ of AUC over 5 stratified 50\% subsamples (seeds 0--4), the \textbf{intervals} are 95\% bootstrap CIs (1000 resamples), and the WikiMIA$-$IID gap gets its own bootstrap CI (2000 resamples, each benchmark resampled independently, since they contain different texts).
 
 \textbf{Positive control.} A null result is only informative if the pipeline \emph{can} detect membership on this benchmark. We therefore continue training Pythia-160M on held-out Pile-test documents, split into four disjoint random groups of 150 seen 0, 1, 4 or 16 times. These are interleaved with 1000 Pile-train documents in one shuffled stream (AdamW, lr $5{\times}10^{-6}$ with linear decay, batch 4, 1038 steps; settings fixed before seeing results). We then score each exposed group against the 0$\times$ group, over 3 seeds. We use the smallest model because it memorizes least, so detection here is the harder case.
 
@@ -171,5 +171,15 @@ We matched the 82 documents in WikiMIA-256 (51 members, 31 non-members) to short
 \input{tab_matched_length}
 
 The paired intervals all contain zero. This checks sensitivity to changes in the document set and applies to documents long enough to enter the 256-word bucket.
+
+\clearpage
+\section{Official-code reproduction on WikiMIA}\label{app:reproduction}
+The table compares the published Pythia-2.8B results for original WikiMIA examples (Shi et al., Tables~1 and~6~\cite{shi2024}) with our run of the authors' code on 128-word excerpts. The published tables do not specify a length bucket. Our reference model was Pythia-70M. We did not run the Neighbor baseline.
+
+\input{tab_reproduction}
+
+\textbf{TPR convention.} The official \texttt{auc.txt} labels these values \texttt{TPR@0.1\%FPR}. The pinned \href{https://github.com/swj0419/detect-pretrain-code/blob/a5048f93c4fa6491aab0638bb3e6fd5a662d7698/src/eval.py#L30-L65}{evaluator} actually takes the last ROC point with $\mathrm{FPR}<0.05$. The table uses the implemented 5\% threshold and converts the recorded fractions to percentages. The published values come from Table~6.
+
+\textbf{Rerun.} After \texttt{make setup}, run \texttt{make official} from the repository root. The existing output for this comparison is the \texttt{auc.txt} file under \texttt{results/official/wikimia128/}.
 
 \end{document}

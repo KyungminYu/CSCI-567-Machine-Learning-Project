@@ -21,6 +21,7 @@ report/
 └── 1217_final/               12/17 최종 보고서
     ├── report_en_v1217.pdf    영문 제출본
     ├── report_ko_v1217.pdf    국문 참고본
+    ├── overleaf_v1217.zip    XeLaTeX 원본, 부록 표, 그림을 포함한 업로드용 묶음
     └── main.tex, main_ko.tex, tab_*.tex  편집 가능한 XeLaTeX 소스
 ```
 
@@ -34,3 +35,5 @@ Overleaf는 `\input`을 프로젝트 루트 기준으로 찾으므로 zip 안은
 | ~12/17 | 최종 보고서 (4페이지 + 참고문헌 + 부록) | `1217_final/` |
 
 최종 보고서를 다시 빌드하려면 `report/1217_final/`에서 `latexmk -xelatex main.tex main_ko.tex`를 실행한다. 빌드 결과는 `main.pdf`와 `main_ko.pdf`이다. 그림은 같은 저장소의 `1120_draft/`를 참조한다.
+
+Overleaf에서는 `overleaf_v1217.zip`을 새 프로젝트로 업로드하고 컴파일러를 XeLaTeX로 선택한다. 영문은 `main.tex`, 국문은 `main_ko.tex`를 Main document로 설정한다.
