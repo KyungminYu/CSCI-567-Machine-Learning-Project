@@ -22,6 +22,7 @@ venv/
 # 3. LaTeX 빌드 부산물 (하위 폴더 포함)
 # =========================
 **/*.tex
+!report/1217_final/*.tex
 **/*.aux
 **/*.fls
 **/*.fdb_latexmk
