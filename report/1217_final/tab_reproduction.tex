@@ -1,0 +1,12 @@
+{\small\centering
+\begin{tabular}{@{}lrrrr@{}}\toprule
+ & \multicolumn{2}{c}{Paper (reported)} & \multicolumn{2}{c}{Official code (128 words)}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Method & AUC & TPR at 5\% FPR (\%) & AUC & TPR at 5\% FPR (\%)\\\midrule
+Loss (PPL)          & 0.61 & 9.4  & 0.6281 & 9.35\\
+Zlib                & 0.65 & 18.7 & 0.6499 & 18.71\\
+Lowercase           & 0.59 & 10.8 & 0.5946 & 10.79\\
+Smaller Ref         & 0.60 & 10.1 & 0.5957 & 10.07\\
+Min-K\% ($k{=}20$)  & 0.67 & 13.7 & 0.6685 & 13.67\\
+Neighbor            & 0.61 & 10.2 & --- & ---\\\bottomrule
+\end{tabular}\par}

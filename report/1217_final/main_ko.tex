@@ -1,0 +1,194 @@
+% CSCI 567 최종 보고서 한국어본. XeLaTeX로 컴파일.
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=0.75in]{geometry}
+\usepackage{kotex}
+\usepackage{amsmath,booktabs,graphicx,enumitem,longtable,xcolor}
+\graphicspath{{./}{../1120_draft/}}
+\usepackage[colorlinks,linkcolor=black,citecolor=blue!50!black,urlcolor=blue!60!black]{hyperref}
+\setlist{nosep,leftmargin=1.3em}
+\setlength{\parskip}{3pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\textfloatsep}{8pt}
+\newcommand{\mink}{Min-K\%}
+
+\title{\vspace{-2.2em}Min-K\% Prob는 사전학습 데이터를 탐지하는가, 날짜를 탐지하는가?\\
+\large Shi et al.\ (ICLR 2024)에 대한 시간 분포 변화 가설 검증\vspace{-0.6em}}
+\author{Yelyn Yoo, Seunghyoun Byoun, Kyungmin Yu, Hyewoen Kim \quad|\quad CSCI 567, 2026년 가을}
+\date{\vspace{-1.8em}}
+
+\begin{document}
+\maketitle
+
+%=====================================================================
+\section{논문과 핵심 주장}
+Shi et al.~\cite{shi2024}는 언어모델의 출력만 보고 어떤 텍스트가 그 모델의 사전학습 데이터에 포함되었는지 알 수 있는지를 묻는다. 이는 수업 주제 중 \emph{일반화와 평가}(벤치마크 오염), \emph{LLM 학습}과 관련된다. 제안 방법인 \mink{} Prob는 텍스트에서 확률이 가장 낮은 $k\%$ 토큰의 평균 로그확률로 점수를 매긴다:
+$\mathrm{MinK}(x)=\frac{1}{|S_k|}\sum_{x_i\in S_k}\log p_\theta(x_i\mid x_{<i})$. 점수가 높을수록 ``본 적 있는 텍스트''로 판정한다.
+
+\textbf{핵심 주장.} \emph{What:} \mink{}는 학습 데이터나 참조 모델 없이도, 모델이 학습한 텍스트(member)와 학습하지 않은 텍스트(non-member)를 기존 탐지 방법보다 잘 구분한다. \emph{Why:} 본 적 있는 텍스트에는 의외의 ``outlier'' 토큰이 더 적으므로, 이 점수는 \emph{그 텍스트에 대한 노출}을 반영한다. 이 주장이 틀려서 점수가 노출을 반영하지 않는다면, 논문이 내세운 활용(저작권 책 탐지, 벤치마크 오염 탐지)의 근거가 사라진다.
+
+%=====================================================================
+\section{증거와 약점}
+\textbf{핵심 실험.} 대부분의 결과는 논문이 새로 만든 벤치마크인 WikiMIA에서 나온다. member는 \emph{2017년 이전} 사건에 대한 Wikipedia 문서이고, non-member는 모델의 학습 데이터 이후인 \emph{2023년 이후} 사건에 대한 문서다. 논문 Table~1은 Pythia-2.8B에서 \mink{} AUC 0.67, loss 기준선 0.61을 보고한다. 논문 4.4절(그림~2)은 모델 크기(LLaMA 7B--65B)와 텍스트 길이에 따라 AUC가 증가하는 현상을 암기의 증거로 해석한다. 우리는 먼저 저자의 코드를 수정 없이 실행해 이를 재현했다(타깃 Pythia-2.8B, 참조 Pythia-70M, Apple MPS). 128단어 텍스트에서 \mink{} AUC $0.669$를 얻었고(논문 $0.67$), Zlib, Lowercase, Ref도 모두 논문 값과 $0.02$ 이내였다. 우리의 배치 채점은 단위 테스트의 허용 오차 안에서 공식 토큰 점수와 일치했다. 이후 분석은 우리 채점 결과를 사용했다(부록~\ref{app:setup}).
+
+\textbf{재현 결과.} 128단어 실행의 \mink{} AUC는 0.6685로, 논문 수치 0.67과 비슷하다. FPR 5\%에서 Zlib의 TPR은 18.71\%로 \mink{}의 13.67\%보다 높다. 논문 표~1과~6~\cite{shi2024}에는 발췌문 길이가 명시되어 있지 않다. Neighbor는 실행하지 않았다. 지표 기준과 실행 명령은 부록~\ref{app:setup}에 정리했다.
+
+\input{tab_reproduction}
+
+\textbf{설득력 있는 점.} 재현 결과가 논문과 잘 맞고, 기준선이 같은 코드베이스에서 나왔으며, 여러 모델에서 개선이 나타난다. 다만 저렴한 기준선 대비 우위는 대표 수치가 보여주는 것보다 작다. 같은 예제로 짝지은 bootstrap을 하면 \mink{} $-$ loss는 64·128단어에서만 유의하고($+0.03$, $+0.04$), \mink{} $-$ Zlib은 한 번도 유의하지 않다(Pythia-2.8B).
+
+\textbf{설득력이 부족한 점.}
+\begin{enumerate}
+\item \textbf{구성상 membership과 날짜가 겹친다.} WikiMIA에서는 모든 member가 옛날 글이고 모든 non-member가 최신 글이므로, \emph{날짜}를 반영하는 신호는 곧 정답도 반영한다. 언어모델을 전혀 쓰지 않는 텍스트 분류기(TF-IDF + 로지스틱 회귀, out-of-fold)가 AUC $0.86$--$0.99$로 \mink{}($0.61$--$0.70$)보다 훨씬 높다. ``점수 = $-$(글에 나온 가장 최근 연도)''라는 한 줄짜리 규칙도 $0.93$--$0.97$에 이른다. 4자리 연도를 모두 가리면 이 규칙은 $0.50$이 되지만 TF-IDF는 여전히 $0.70$--$0.86$이므로, 날짜 신호는 명시적 연도만이 아니다. 연도를 가리면 32·64단어에서 \mink{} AUC가 각각 $0.066$, $0.027$ 낮아진다. 128단어의 짝지은 신뢰구간은 0을 포함하며, 256단어의 결과는 경계선에 있다(부록~\ref{app:yearmask}).
+\item \textbf{모델 크기와 길이에 따른 경향은 두 설명을 구분하지 못한다.} 큰 모델일수록 2020년 이전 세계를 더 많이 알기 때문에, 그 문서를 실제로 본 적이 없어도 옛날 글을 최신 글보다 쉽게 예측할 것이다. 글이 길수록 학습 이후의 이름과 날짜가 나올 기회도 많아진다. 따라서 두 경향 모두 암기 가설\emph{과} 날짜 차이 가설이 똑같이 예측한다.
+\item \textbf{WikiMIA는 같은 시기의 문서로 학습 포함 여부를 비교하지 않는다.} 원 논문의 별도 오염 통제 실험(6.2절)은 같은 2023년 8월 뉴스 코퍼스에서 학습에 삽입한 예제와 따로 보관한 예제를 비교했다~\cite{shi2024}. WikiMIA 평가에서는 날짜로 나눈 두 집단이 학습 포함 여부의 라벨과 겹친다.
+\end{enumerate}
+선행연구도 사후에 수집한 membership 벤치마크에 대해 비슷한 문제를 제기했다~\cite{duan2024,das2024,meeus2024,maini2024}. 우리는 원 논문의 모델과 지표로 이 설명을 검토했다.
+
+%=====================================================================
+\section{대안 가설}
+\textbf{H1 (시간 분포 변화).} WikiMIA에서 \mink{}의 성능은 해당 텍스트의 학습 여부와 별개로 두 클래스 사이의 날짜 차이를 일부 반영할 수 있다. Pythia는 2020년 시점의 웹 데이터로 학습했다. 2017년 이전 사건에 대한 글은 모델에게 익숙한 분포다. 등장하는 개체, 표현, 맥락이 모두 익숙하다. 반면 2023년 이후 사건에 대한 글에는 모델이 크기와 상관없이 예측할 수 없는 이름, 사건, 날짜가 들어 있다. 이런 토큰은 확률이 낮고, \mink{}는 해당 옛날 문서를 실제로 학습했는지와 무관하게 이를 잡아낸다.
+
+\textbf{논문 결과와의 일관성.} H1은 논문의 핵심 관찰을 모두 설명한다. WikiMIA에서 AUC가 찬스보다 높은 이유, 모델 크기에 따라 증가하는 이유(옛 시기에 대한 지식이 늘수록 옛 글과 최신 글의 우도 차이가 커짐), 길이에 따라 증가하는 이유(학습 이후 토큰이 더 많이 등장함), 그리고 단순한 우도 기준선도 조금 덜할 뿐 작동하는 이유를 설명한다.
+
+%=====================================================================
+\section{실험 설계}
+\textbf{아이디어.} 같은 모델, 점수 산식, 발췌 길이로 WikiMIA의 사건 문서와 같은 시기의 Pile Wikipedia 분할을 비교한다. 두 벤치마크는 문서 선택, 발췌문 구성, 학습 포함 여부를 정하는 기준도 다르다. 이 비교는 날짜로 나누지 않은 Pile Wikipedia에서 탐지 신호가 유지되는지 살핀다.
+
+\textbf{Pile IID 벤치마크.} Pythia는 Pile의 train split으로 학습했다~\cite{gao2020,biderman2023}. Pile 제작자는 하나의 2020년 Wikipedia 덤프를 \emph{무작위로} train과 test로 나눴으므로, 두 split은 같은 시기를 다룬다. Pile-train Wikipedia(en)에서 \textbf{member}를, Pile-test Wikipedia(en)에서 \textbf{non-member}를 각각 1000개씩 가져왔다. MIMIR이 정제한 버전~\cite{duan2024}은 접근 승인이 필요해서 공개 미러인 \texttt{pile-uncopyrighted}~\cite{pilemirror}를 사용했다. 제목 줄을 지우고 256단어 이상인 문서만 남긴 뒤, 각 문서를 앞에서부터 32/64/128/256단어로 잘랐다. 두 클래스의 발췌 길이를 맞추고 길이별 실험에는 같은 문서를 사용했다.
+
+\textbf{예측표.}\\[2pt]
+{\small\centering
+\begin{tabular}{@{}lll@{}}\toprule
+ & 논문(암기)이 맞다면 & H1(시간 분포 변화)이 맞다면\\\midrule
+텍스트 분류기, Pile IID & $\approx0.5$ (검증용; 같은 예측) & $\approx0.5$\\
+\mink{} AUC, Pile IID & 노출을 탐지할 수 있다면 $0.5$ 초과 & 시간 차이의 영향이 크다면 $0.5$ 부근\\
+모델 크기에 따른 경향, Pile IID & 상승 (큰 모델이 더 많이 암기~\cite{carlini2023}) & 평평함\\\bottomrule
+\end{tabular}\par}
+
+\textbf{모델과 지표.} Pythia 160M, 410M, 1.4B, 2.8B(fp16, 참조 모델 Pythia-70M)와 논문의 다음 방법을 사용했다: loss, Zlib, Lowercase, Ref, $k\in\{5,\dots,60\}$의 \mink{}, 그리고 \mink{}++~\cite{zhang2024}. AUC와 FPR 5\%에서의 TPR을 보고한다. Neighbor 기준선은 이번 재현 실험 범위에서 제외했다. 채점에는 학습이 없으므로 학습 seed가 없다. 대신 \textbf{오차막대}는 클래스 비율을 유지한 50\% 부분표본 5개(seed 0--4)에 대한 AUC 표준편차이고, \textbf{구간}은 95\% bootstrap 신뢰구간(1000회 재표집)이다. WikiMIA$-$IID 차이에는 별도의 bootstrap 신뢰구간을 구했다(2000회; 두 벤치마크는 서로 다른 텍스트이므로 각각 독립적으로 재표집).
+
+\textbf{Positive control.} 결과가 0.5로 나왔을 때 의미가 있으려면, 이 파이프라인이 이 벤치마크에서 membership을 \emph{탐지할 수 있어야} 한다. 그래서 Pythia-160M을 원래 학습하지 않은 Pile-test 문서로 추가 학습시켰다. 문서를 150개씩 겹치지 않는 네 그룹으로 무작위로 나누고, 각각 0, 1, 4, 16번 보게 했다. 이 문서들은 Pile-train 문서 1000개와 함께 하나의 섞인 학습 순서에 배치했다(AdamW, lr $5{\times}10^{-6}$에 선형 감소, batch 4, 1038 step; 설정은 결과를 보기 전에 고정). 그다음 노출된 각 그룹을 0$\times$ 그룹과 비교해 채점했고, seed 3개로 반복했다. 가장 작은 모델은 가장 덜 암기하므로 여기서의 탐지가 더 어려운 조건이다.
+
+%=====================================================================
+\section{결과}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_h1.pdf}
+\caption{\textbf{Pile IID의 Min-K\% AUC는 WikiMIA보다 낮다.} Pythia 크기별 \mink{}($k{=}20$) AUC, 부분표본 5개의 평균 $\pm$ 표준편차. 빨강: WikiMIA(32/64/128/256단어 각각 n = 776/542/250/82). 파랑: Pile IID(n = 2000). 점선: 언어모델을 쓰지 않는 TF-IDF 텍스트 분류기. Pile IID에서는 텍스트만으로 분류할 수 있는 신호가 훨씬 약하지만, 64단어에서 일부 남는다. Pile IID의 \mink{} AUC는 실험한 모델과 길이에서 0.5에 가깝다.}
+\label{fig:h1}
+\end{figure}
+
+\textbf{텍스트 분류 진단.} Pile IID의 텍스트 분류기 AUC는 $0.51$--$0.57$(WikiMIA: $0.70$--$0.99$)이고, 최근 연도 규칙은 약 $0.50$--$0.51$이다. 64단어에서 TF-IDF는 $0.553$(95\% bootstrap 신뢰구간 $[0.529,0.578]$), bag-of-words는 $0.565$였다. 텍스트만으로 두 클래스를 구분할 수 있는 신호가 남아 있으며, WikiMIA보다 훨씬 약하다.
+
+\textbf{주요 결과(그림~\ref{fig:h1}).} Pile IID에서 \mink{} AUC는 16개 모델--길이 조합 모두에서 $0.48$과 $0.50$ 사이다. 모든 95\% 신뢰구간이 $0.5$를 포함하고, FPR 5\%에서의 TPR은 $3.4$--$5.8\%$로 찬스 기대값인 5\% 수준이다. Pythia-2.8B에서 WikiMIA$-$IID 차이는 32/64/128/256단어에서 각각 $+0.12$ $[0.07,0.17]$, $+0.11$ $[0.06,0.17]$, $+0.17$ $[0.09,0.24]$, $+0.21$ $[0.08,0.32]$이며, 410M 이상의 모든 모델에서 0을 제외한다. 모델 크기 경향도 사라진다. WikiMIA(64단어)에서는 non-member와 member의 평균 loss 차이가 $0.050$(160M)에서 $0.147$(2.8B)로 커진다. Pile IID에서는 0 근처에 머문다($-0.048$ ~ $-0.024$). 큰 모델은 본 문서와 안 본 문서의 loss를 \emph{똑같이} 낮춘다(3.3에서 2.4로). Pile IID에서 \emph{어떤} 공격이든 최고값은 \mink{}++의 $0.535$ $[0.509,0.559]$(2.8B, 256단어)로, WikiMIA의 $0.70$에 비하면 작은 효과다.
+
+\textbf{Positive control(부록~\ref{app:exposure}).} 추가 학습에서 노출 횟수가 많을수록 탐지가 쉬워졌다. 0회 그룹 대비 1/4/16회 노출의 \mink{} AUC는 64단어에서 $0.62\pm0.04$/$0.81\pm0.02$/$0.99\pm0.00$, 256단어에서 $0.69\pm0.04$/$0.91\pm0.03$/$1.00\pm0.00$이다(seed 3개의 평균 $\pm$ 표준편차). 이 결과는 최근에 추가 학습한 문서를 탐지할 수 있음을 보여준다.
+
+\textbf{동일 문서에서의 길이 효과.} WikiMIA는 길이에 따라 다른 문서 집합을 쓴다. 네 길이에 모두 포함된 82개 문서에서 Pythia-2.8B의 256단어 AUC는 32단어보다 $0.032$ 높았다(짝지은 95\% 신뢰구간 $[-0.102,0.164]$). 문서를 고정하면 길이 효과의 추정치는 불확실하다(부록~\ref{app:matched-length}).
+
+\textbf{판정.} WikiMIA의 \mink{} AUC는 같은 시기의 Pile 비교군보다 높았다. 시간 분포 차이가 탐지 성능에 기여했다는 해석과 일치하며, 문서 선택과 노출 강도의 차이도 영향을 줄 수 있다.
+
+%=====================================================================
+\clearpage
+\section{논의와 한계}
+\textbf{결론.} WikiMIA에서의 높은 AUC는 재현됐다. 연도 마스킹은 명시적인 시간 단서를 바꾸면 \mink{} AUC가 낮아질 수 있음을 보였다. 같은 시기의 Pile Wikipedia에서는 실험한 모델과 길이에서 \mink{} AUC가 0.5에 가까웠다. 문서 선택과 노출 강도도 다르기 때문에 벤치마크 간 격차에서 시간의 기여분을 따로 추정할 수는 없다. 우리는 \mink{}가 단지 어휘 희귀성을 반영한다는 두 번째 대안도 확인했다. 언어모델 없이 계산한 희귀성 피처(단어 빈도, 단어당 토큰 수, 숫자·대문자 비율)는 WikiMIA 정답을 거의 예측하지 못하고(n$\geq$250인 세 길이에서 최고 단일 피처 AUC $0.53$--$0.56$), \mink{} 분산의 ${\leq}10\%$만 설명하며, 희귀성을 매칭한 뒤에도 \mink{}의 AUC는 유지된다(부록~\ref{app:rarity}). 측정한 어휘 희귀성 피처는 WikiMIA 성능을 거의 설명하지 못한다.
+
+\textbf{고정 오탐률에서의 성능.} 128단어 재현에서 전체 AUC는 \mink{}가 0.6685, Zlib이 0.6499였다. 반면 보고한 FPR 5\% 지점에서 Zlib은 학습에 포함된 문서의 18.71\%, \mink{}는 13.67\%를 탐지했다. 따라서 실제 감사에서는 관심 있는 오탐률에서 두 방법을 비교해야 한다. 예를 들어 후보 문서 10,000개 중 1\%가 실제 학습 데이터이고, TPR 13.67\%와 FPR 5\%를 가정하면 옳은 경보는 약 14건, 잘못된 경보는 495건이다. 경보의 정밀도는 약 2.7\%에 그친다. 이 수치는 가정을 둔 예시다. 실제 감사에서는 대상 문서를 대표하는 별도 표본으로 오탐률을 측정하고, 사용할 임곗값에서의 불확실성도 제시해야 한다.
+
+\textbf{낮은 오탐률을 측정할 때의 표본 크기.} 256단어 WikiMIA의 non-member는 31개다. 오탐이 한 건 늘면 관측 FPR은 약 3.2\%p 높아지고, 두 건이면 이미 5\%를 넘는다. 따라서 소수의 문서로도 이 지점의 TPR이 크게 달라질 수 있다. TPR과 함께 오탐 건수 및 non-member 수를 보고하면 이 한계를 판단하기 쉽다. 긴 문서의 평가 표본을 늘리고, 별도 문서로 임곗값을 정한 뒤 최종 표본에서 평가할 수 있다.
+
+\textbf{Pile IID가 놓칠 수 있는 효과.} Pythia-2.8B의 128단어 Pile IID에서 \mink{} AUC는 0.501, 95\% 신뢰구간은 $[0.476,0.525]$였다. 이 조건에서 작은 효과가 남아 있을 가능성은 있다. 64단어 텍스트 분류기에도 약한 구분 신호가 남았다. 같은 분류기와 교차 검증 방식을 적용해 다른 Pile 학습 샤드에서도 이 결과가 반복되는지 확인하면, 현재 표본 선택의 영향을 평가할 수 있다.
+
+\textbf{연도 마스킹의 대조 실험.} 연도 하나를 두 단어인 “that year”로 바꾸면 날짜 정보와 함께 입력 표현도 달라진다. 토큰화와 주변 문장의 자연스러움도 점수에 영향을 줄 수 있다. 후속 실험에서는 날짜와 무관한 표현을 비슷한 개수만큼, 토큰 길이 변화가 비슷한 표현으로 바꾼 뒤 같은 방식으로 짝지어 AUC 차이를 구할 수 있다. 두 수정의 결과를 비교하면 명시적인 연도를 가린 효과를 더 직접적으로 평가할 수 있다.
+
+\textbf{아직 확실하지 않은 점.}
+(i) \emph{노출 강도.} WikiMIA의 유명 사건은 뉴스와 웹에서 여러 번 등장했을 수 있다. 관찰된 신호의 일부는 반복 노출을 반영할 수 있다. Positive control에서 관찰한 1회 노출의 효과는 짧은 추가 학습 조건에 관한 결과다.
+(ii) \emph{중복 문서.} Pile의 train과 test에 겹치는 텍스트가 있다면 학습 포함 여부가 모호해져 AUC가 낮아질 수 있다. Pile 전체와의 중복 여부는 확인이 필요하다. MIMIR은 Pythia-dedup 160M--12B에서 같은 시기의 Wikipedia \mink{} AUC가 $0.488$--$0.517$, 시간 차이가 있는 비교에서 $0.648$--$0.719$라고 보고한다(표~1, 3)~\cite{duan2024}.
+(iii) \emph{규모.} 2.8B 파라미터와, 학습 데이터가 공개된 Pythia 계열까지만 실험했다. 더 큰 모델은 더 많이 암기할 수 있다.
+
+\textbf{연산 자원이 더 있다면} 13-gram 필터를 적용하고 Pythia-6.9B/12B를 추가하겠다. 노출 횟수와 최근에 학습한 효과를 구분하려면, 같은 출처의 문서를 주제와 시기별로 묶고 각 묶음 안에서 노출 횟수를 무작위로 정할 수 있다. 여러 체크포인트에서 점수를 비교하면 노출 효과가 얼마나 오래 남는지 확인할 수 있다.
+
+첫 노출 이전에도 집단별 점수를 기록하고, 모든 체크포인트에서 동일한 비노출 문서를 대조군으로 쓸 수 있다. 비노출 문서의 점수 변화와 비교하면 추가 학습 중 문서 전반의 우도가 달라지는 현상과 개별 문서 노출에 따른 변화를 구분하는 데 도움이 된다. 임곗값을 미리 정하고 독립 표본을 평가하면 이 실험의 결과를 실제 감사에서 관심 있는 오탐률과 연결할 수 있다.
+
+\textbf{논문 읽기에 대해 배운 점.} 벤치마크에서의 높은 수치는 그 벤치마크가 어떻게 구성되었는지만큼만 의미가 있다. 가장 유용했던 질문은 ``이 방법이 작동하는가?''가 아니라 ``두 클래스 사이에 또 무엇이 다른가?''였다. 언어모델 없는 기준선 하나가 몇 분 만에 그 답을 주었다.
+
+%=====================================================================
+\clearpage
+\begin{thebibliography}{10}\small\setlength{\itemsep}{0pt}
+\bibitem{shi2024} W.~Shi, A.~Ajith, M.~Xia, Y.~Huang, D.~Liu, T.~Blevins, D.~Chen, L.~Zettlemoyer. Detecting Pretraining Data from Large Language Models. \emph{ICLR}, 2024. arXiv:2310.16789.
+\bibitem{duan2024} M.~Duan, A.~Suri, N.~Mireshghallah, S.~Min, W.~Shi, L.~Zettlemoyer, Y.~Tsvetkov, Y.~Choi, D.~Evans, H.~Hajishirzi. Do Membership Inference Attacks Work on Large Language Models? \emph{COLM}, 2024. arXiv:2402.07841.
+\bibitem{das2024} D.~Das, J.~Zhang, F.~Tram\`er. Blind Baselines Beat Membership Inference Attacks for Foundation Models. \emph{DATA-FM Workshop at ICLR}, 2025. arXiv:2406.16201.
+\bibitem{meeus2024} M.~Meeus, I.~Shilov, S.~Jain, M.~Faysse, M.~Rei, Y.-A.~de~Montjoye. SoK: Membership Inference Attacks on LLMs are Rushing Nowhere (and How to Fix It). \emph{SaTML}, 2025. arXiv:2406.17975.
+\bibitem{maini2024} P.~Maini, H.~Jia, N.~Papernot, A.~Dziedzic. LLM Dataset Inference: Did You Train on My Dataset? \href{https://proceedings.neurips.cc/paper_files/paper/2024/hash/e01519b47118e2f51aa643151350c905-Abstract-Conference.html}{\emph{NeurIPS}, 2024}. arXiv:2406.06443.
+\bibitem{zhang2024} J.~Zhang, J.~Sun, E.~Yeats, Y.~Ouyang, M.~Kuo, J.~Zhang, H.~F.~Yang, H.~Li. Min-K\%++: Improved Baseline for Detecting Pre-Training Data from Large Language Models. \emph{ICLR}, 2025. arXiv:2404.02936.
+\bibitem{biderman2023} S.~Biderman et al. Pythia: A Suite for Analyzing Large Language Models Across Training and Scaling. \emph{ICML}, 2023.
+\bibitem{gao2020} L.~Gao et al. The Pile: An 800GB Dataset of Diverse Text for Language Modeling. arXiv:2101.00027, 2020.
+\bibitem{carlini2023} N.~Carlini, D.~Ippolito, M.~Jagielski, K.~Lee, F.~Tram\`er, C.~Zhang. Quantifying Memorization Across Neural Language Models. \emph{ICLR}, 2023.
+\bibitem{pilemirror} monology. \emph{pile-uncopyrighted} [dataset]. \href{https://huggingface.co/datasets/monology/pile-uncopyrighted}{Hugging Face}.
+\bibitem{wordfreq} R.~Speer. \emph{wordfreq} v3.0 [software]. Zenodo, 2022. \href{https://doi.org/10.5281/zenodo.7199437}{doi:10.5281/zenodo.7199437}.
+\end{thebibliography}
+
+%=====================================================================
+\clearpage
+\appendix
+\section{설정 세부사항과 코드}\label{app:setup}
+\textbf{코드:} \url{https://github.com/KyungminYu/CSCI-567-Machine-Learning-Project}. \texttt{make official}(저자 코드), \texttt{make wikimia}, \texttt{make blind}, \texttt{make h1-yearmask}, \texttt{make h1-iid}, 그리고 positive control은 \texttt{mia-exposure}로 실행한다. 저자의 리포지토리는 submodule로 수정 없이 포함되어 있다. 모든 실행의 예제별 점수가 저장되어 있어서, 모델을 다시 돌리지 않고 모든 표와 그림을 다시 만들 수 있다.
+\textbf{하드웨어:} Apple M5, 32\,GB 통합 메모리(MPS 백엔드); 추론은 fp16, 추가 학습은 fp32.
+\textbf{채점:} 공식 코드와 같이 특수 토큰 없이 텍스트당 forward 한 번; 토큰 $t$는 $t\ge 2$에 대해 $\log p(x_t\mid x_{<t})$로 채점한다.
+\textbf{텍스트 분류기:} TF-IDF(1--2-gram, sublinear tf) + 로지스틱 회귀($C{=}10$), bag-of-words + multinomial naive Bayes. 둘 다 out-of-fold로 채점(5-fold 층화, seed 0).
+\textbf{Pile IID 구성:} \texttt{train/00.jsonl.zst}와 \texttt{test.jsonl.zst}에서 조건을 만족하는 Wikipedia(en) 문서를 앞에서부터 2000개씩 모은 뒤, 클래스당 1000개를 무작위로 추출(seed 0).
+
+\textbf{TPR 기준.} 공식 \texttt{auc.txt}의 표기는 \texttt{TPR@0.1\%FPR}이다. 실제로 \href{https://github.com/swj0419/detect-pretrain-code/blob/a5048f93c4fa6491aab0638bb3e6fd5a662d7698/src/eval.py#L30-L65}{평가 코드}는 $\mathrm{FPR}<0.05$를 만족하는 마지막 ROC 지점의 TPR을 반환한다. 표에는 코드의 5\% 기준을 적용하고 출력값을 백분율로 바꿔 적었다. 논문 수치는 표~6에서 가져왔다.
+
+\textbf{다시 실행하기.} 저장소 루트에서 \texttt{make setup} 후 \texttt{make official}을 실행한다. 이번 비교에 사용한 기존 출력은 \texttt{results/official/wikimia128/} 아래의 \texttt{auc.txt} 파일이다.
+
+\section{Pile IID와 WikiMIA 전체 결과}
+
+\input{tab_h1_full}
+
+\section{WikiMIA 연도 마스킹}\label{app:yearmask}
+{\small\centering
+\begin{tabular}{@{}lcccc@{}}\toprule
+AUC (WikiMIA 길이) & 32 & 64 & 128 & 256\\\midrule
+최근 연도 규칙 & 0.949 & 0.959 & 0.969 & 0.929\\
+\quad 연도 마스킹 후 & 0.500 & 0.500 & 0.500 & 0.500\\
+TF-IDF + LR (언어모델 없음) & 0.988 & 0.989 & 0.955 & 0.860\\
+\quad 연도 마스킹 후 & 0.858 & 0.862 & 0.791 & 0.699\\
+\mink{}, Pythia-2.8B & 0.617 & 0.612 & 0.669 & 0.701\\
+\quad 연도 마스킹 후 & 0.551 & 0.585 & 0.653 & 0.666\\\bottomrule
+\end{tabular}\par}
+\smallskip
+모든 연도를 ``that year''로 바꾸면 명시적인 날짜 단서는 사라지지만 주제, 개체, 표현은 남는다. 텍스트 분류기는 정확도 대부분을 유지하므로, 연도 마스킹만으로는 WikiMIA를 날짜 중립적으로 만들 수 없다. 이것이 새로운 분할을 만든 이유다.
+
+길이별로 마스킹 전후의 \mink{} 점수를 문서 단위로 짝지어 재표집했다(2,000회, NumPy seed 0, 95\% 백분위 신뢰구간). 차이가 양수이면 마스킹 후 AUC가 낮아진다.
+
+\input{tab_yearmask_ci}
+
+256단어에서 같은 seed로 10,000회 재표집하면 신뢰구간은 $[0.00063,0.07486]$이다. 두 하한 모두 0에 매우 가까우므로 경계선 결과로 해석한다.
+
+\section{어휘 희귀성 검증 (두 번째 대안)}\label{app:rarity}
+\mink{}가 단지 희귀성을 반영하는지 확인하기 위해 언어모델 없이 계산한 다섯 가지 피처를 사용했다: Zipf 빈도 $<3$인 단어 비율(\texttt{wordfreq}~\cite{wordfreq}), 평균 Zipf 빈도의 음수, 단어당 토크나이저 조각 수, 숫자 비율, 문장 첫 단어가 아닌 대문자 단어 비율.
+
+\input{tab_rarity}
+
+``residual'' 열은 정답을 쓰지 않는 5-fold 선형 회귀로 피처 영향을 제거한 뒤의 \mink{}다. ``matched''는 피처에 대한 1:1 propensity 매칭(caliper: logit 표준편차의 0.1배) 결과로, 매칭 순서 5개의 평균 $\pm$ 표준편차다. 어느 통제도 WikiMIA에서 \mink{}를 0.5 쪽으로 움직이지 않는다. \texttt{wordfreq}는 여러 외부 코퍼스에서 단어 빈도를 추정한다~\cite{wordfreq}.
+
+\clearpage
+\section{Positive control: 노출 횟수}\label{app:exposure}
+\begin{figure}[!ht]\centering
+\includegraphics[width=0.75\linewidth]{fig_exposure.pdf}
+\caption{Pile-test 문서의 서로 겹치지 않는 그룹을 0/1/4/16번 보도록 추가 학습한 Pythia-160M. y축은 각 그룹의 0$\times$ 그룹 대비 \mink{} AUC(seed 3개의 평균 $\pm$ 표준편차). 점선은 같은 모델의 WikiMIA(빨강), Pile IID(파랑) 결과.}
+\end{figure}
+
+\input{tab_exposure}
+
+추가 학습은 자연스러운 사전학습 노출이 남기는 흔적을 과장한다. 학습이 짧고, 삽입한 문서를 최근에 보았기 때문이다. 따라서 이 결과는 ``파이프라인이 모델이 학습한 문서를 탐지한다''로 읽어야 하며, 사전학습에서 한 번 노출된 문서의 암기 정도를 보정한 값으로 읽어서는 안 된다.
+
+\section{동일 문서에서의 WikiMIA 길이 효과}\label{app:matched-length}
+WikiMIA-256의 82개 문서(member 51개, non-member 31개)를 공백을 정규화한 문서 앞부분과 라벨을 기준으로 더 짧은 발췌문과 매칭했다. 저장된 Pythia-2.8B 점수($k{=}20$)를 사용했다. 각 비교에서 라벨별로 문서를 재표집하고(3,000회, Python seed 567), 비교할 두 길이에 같은 문서를 사용했다. 표의 차이는 256단어 AUC에서 짧은 길이의 AUC를 뺀 값이다.
+
+\input{tab_matched_length}
+
+짝지은 신뢰구간은 모두 0을 포함한다. 이 분석은 문서 집합이 바뀌는 영향을 확인하는 것으로, 256단어 발췌문을 만들 수 있는 문서에 해당한다.
+
+\end{document}
