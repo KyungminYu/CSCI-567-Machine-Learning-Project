@@ -81,7 +81,7 @@ def main(argv=None):
         mk = res["scores"]["mink_20"]
         print(f"[{key}] n={res['n']}  Min-K% AUC={mk['auc']:.3f}  rarity R2={mk['rarity_r2']:.2f}  "
               f"residual AUC={mk['residual_auc']:.3f}  matched AUC={mk['matched_auc_mean']:.3f}±{mk['matched_auc_std']:.3f} "
-              f"({mk['matched_pairs_mean']:.0f} pairs)  best rarity-feature AUC={max(res['feature_auc'].values()):.3f}")
+              f"({mk['matched_pairs_mean']:.0f} pairs)  best rarity-feature AUC={max(max(a, 1 - a) for a in res['feature_auc'].values()):.3f}")
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(results, indent=2))
 
