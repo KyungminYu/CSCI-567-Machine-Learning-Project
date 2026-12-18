@@ -113,11 +113,11 @@ def tables():
     if h2.exists():
         d = json.loads(h2.read_text())
         lines = ["{\\small\\centering", "\\begin{tabular}{@{}lcccccc@{}}\\toprule",
-                 "Pythia-2.8B & n & best rarity-feature AUC & \\mink{} AUC & rarity $R^2$ & residual AUC & matched AUC\\\\\\midrule"]
+                 "Pythia-2.8B & n & best rarity-feature AUC$^\dagger$ & \\mink{} AUC & rarity $R^2$ & residual AUC & matched AUC\\\\\\midrule"]
         for k, v in d.items():
             s = v["scores"]["mink_20"]
             bench = k.split("/")[0].replace("wikimia", "WikiMIA-").replace("pileiid", "Pile IID-")
-            lines.append(f"{bench} & {v['n']} & {max(v['feature_auc'].values()):.3f} & {s['auc']:.3f} & "
+            lines.append(f"{bench} & {v['n']} & {max(max(a, 1 - a) for a in v['feature_auc'].values()):.3f} & {s['auc']:.3f} & "
                          f"{s['rarity_r2']:.2f} & {s['residual_auc']:.3f} & "
                          f"{s['matched_auc_mean']:.3f} $\\pm$ {s['matched_auc_std']:.3f}\\\\")
         lines += ["\\bottomrule\\end{tabular}\\par}"]

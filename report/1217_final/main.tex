@@ -82,7 +82,7 @@ Trend with model size, Pile IID & rises (bigger models memorize more~\cite{carli
 
 \textbf{Text-only diagnostic.} On Pile IID, text classifiers score AUC $0.51$--$0.57$ (WikiMIA: $0.70$--$0.99$) and the latest-year rule scores about $0.50$--$0.51$. At 64 words, TF-IDF reaches $0.553$ (95\% bootstrap CI $[0.529,0.578]$), and bag-of-words reaches $0.565$. The classes retain some text-only separability, though the signal is much weaker than on WikiMIA.
 
-\textbf{Main result (Fig.~\ref{fig:h1}).} On Pile IID, \mink{} AUC lies between $0.48$ and $0.50$ for all 16 model--length pairs. Every 95\% CI contains $0.5$, and TPR at 5\% FPR is $3.4$--$5.8\%$, i.e.\ the 5\% expected by chance. For Pythia-2.8B, the WikiMIA$-$IID gap is $+0.12$ $[0.07,0.17]$, $+0.11$ $[0.06,0.17]$, $+0.17$ $[0.09,0.24]$ and $+0.21$ $[0.08,0.32]$ for 32/64/128/256 words; it excludes zero for every model $\geq$410M. The size trend also disappears. On WikiMIA (64 words), the mean-loss gap between non-members and members grows from $0.050$ (160M) to $0.147$ (2.8B). On Pile IID it stays near zero ($-0.048$ to $-0.024$): bigger models lower the loss of seen and unseen documents \emph{equally} (from 3.3 to 2.4). The best of \emph{any} attack on Pile IID is \mink{}++ at $0.535$ $[0.509,0.559]$ (2.8B, 256 words), a small effect next to WikiMIA's $0.70$.
+\textbf{Main result (Fig.~\ref{fig:h1}).} On Pile IID, \mink{} AUC lies between $0.48$ and $0.50$ for all 16 model--length pairs. Every 95\% CI contains $0.5$, and TPR at 5\% FPR is $3.4$--$5.8\%$, i.e.\ the 5\% expected by chance. For Pythia-2.8B, the WikiMIA$-$IID gap is $+0.12$ $[0.07,0.17]$, $+0.11$ $[0.06,0.17]$, $+0.17$ $[0.09,0.24]$ and $+0.21$ $[0.08,0.32]$ for 32/64/128/256 words; it excludes zero for every model $\geq$410M. The size trend also disappears. On WikiMIA (64 words), the mean-loss gap between non-members and members grows from $0.050$ (160M) to $0.147$ (2.8B). On Pile IID it stays near zero ($-0.048$ to $-0.024$): bigger models lower the loss of seen and unseen documents \emph{equally} (from 3.3 to 2.4). The best of \emph{any} attack on Pile IID is \mink{}++ with $k{=}10$ at $0.535$ $[0.509,0.559]$ (2.8B, 256 words; $0.531$ at $k{=}20$, Appendix~\ref{app:full}), a small effect next to the same model's WikiMIA AUC for \mink{} ($0.70$).
 
 \textbf{Positive control (Appendix~\ref{app:exposure}).} Injected documents become more detectable as exposure increases. Against the 0$\times$ group, \mink{} AUC at 1/4/16 exposures is $0.62\pm0.04$/$0.81\pm0.02$/$0.99\pm0.00$ for 64 words and $0.69\pm0.04$/$0.91\pm0.03$/$1.00\pm0.00$ for 256 words (mean $\pm$ s.d., 3 seeds). The pipeline detects recent, controlled training exposure. That setting differs from natural exposure during pretraining.
 
@@ -93,7 +93,7 @@ Trend with model size, Pile IID & rises (bigger models memorize more~\cite{carli
 %=====================================================================
 \clearpage
 \section{Discussion and limitations}
-\textbf{Conclusion.} We reproduce the high WikiMIA AUC. Year masking shows that changing an explicit temporal cue can lower \mink{} AUC. On same-period Pile Wikipedia, \mink{} stays close to chance for the tested models and lengths. Differences in document selection and exposure limit how much of the benchmark gap we can attribute to time. We also checked a second alternative, that \mink{} merely tracks lexical rarity. LM-free rarity features (word frequency, tokens per word, digit and capital rates) barely predict WikiMIA labels (best single feature: AUC $0.53$--$0.56$ for the three lengths with $n\geq250$), explain only ${\leq}10\%$ of the variance in \mink{}, and \mink{} keeps its AUC after rarity matching (Appendix~\ref{app:rarity}). The measured rarity features explain little of the observed WikiMIA performance.
+\textbf{Conclusion.} We reproduce the high WikiMIA AUC. Year masking shows that changing an explicit temporal cue can lower \mink{} AUC. On same-period Pile Wikipedia, \mink{} stays close to chance for the tested models and lengths. Differences in document selection and exposure limit how much of the benchmark gap we can attribute to time. We also checked a second alternative, that \mink{} merely tracks lexical rarity. LM-free rarity features (word frequency, tokens per word, digit and capital rates) barely predict WikiMIA labels (best single feature, in either direction: AUC $0.55$--$0.57$ for the three lengths with $n\geq250$), explain only ${\leq}10\%$ of the variance in \mink{}, and \mink{} keeps its AUC after rarity matching (Appendix~\ref{app:rarity}). The measured rarity features explain little of the observed WikiMIA performance.
 
 \textbf{Performance at a fixed false-positive rate.} In the 128-word reproduction, \mink{} ranks examples better overall than Zlib, with AUC 0.6685 versus 0.6499. At the reported 5\% FPR operating point, however, Zlib detects 18.71\% of members and \mink{} detects 13.67\%. The ranking of the two methods depends on which part of the ROC curve matters. To see what this means in an audit, suppose 1\% of 10,000 candidate texts are members and assume 13.67\% TPR and 5\% FPR. We would expect about 14 true alerts and 495 false alerts, giving roughly 2.7\% precision. This is an illustration under stated assumptions. An audit would need to measure the false-positive rate on representative held-out texts and report uncertainty at its chosen threshold.
 
@@ -144,7 +144,7 @@ We would also record each group's score before the first exposure and keep the s
 
 \textbf{Rerun.} After \texttt{make setup}, run \texttt{make official} from the repository root. The existing output for this comparison is the \texttt{auc.txt} file under \texttt{results/official/wikimia128/}.
 
-\section{Full Pile IID vs.\ WikiMIA results}
+\section{Full Pile IID vs.\ WikiMIA results}\label{app:full}
 
 \input{tab_h1_full}
 
@@ -173,7 +173,7 @@ We tested whether \mink{} simply tracks rarity, using five LM-free features: sha
 
 \input{tab_rarity}
 
-The ``residual'' column is \mink{} after removing a label-blind 5-fold linear fit on the features. ``Matched'' uses 1:1 propensity matching on the features (caliper 0.1 s.d.\ of the logit), mean $\pm$ s.d.\ over 5 matching orders. Neither control moves \mink{} toward 0.5 on WikiMIA. \texttt{wordfreq} estimates frequencies from multiple external corpora~\cite{wordfreq}.
+$^\dagger$AUC of the single most separating feature, in either direction ($\max(a,1-a)$), since a rarity feature can rank either class higher. The ``residual'' column is \mink{} after removing a label-blind 5-fold linear fit on the features. ``Matched'' uses 1:1 propensity matching on the features (caliper 0.1 s.d.\ of the logit), mean $\pm$ s.d.\ over 5 matching orders. Neither control moves \mink{} toward 0.5 on WikiMIA. \texttt{wordfreq} estimates frequencies from multiple external corpora~\cite{wordfreq}.
 
 \clearpage
 \section{Positive control: exposure dose}\label{app:exposure}
@@ -196,7 +196,7 @@ The paired intervals all contain zero. This checks sensitivity to changes in the
 \clearpage
 \section{Team Contributions}
 \begin{itemize}
-\item \textbf{Yelyn Yoo} proposed the selected paper and drafted the project proposal. She implemented the Pile IID comparison, added the controlled-exposure and lexical-rarity experiments, and integrated the results into the November draft.
+\item \textbf{Yelyn Yoo} proposed the selected paper and drafted the project proposal. She implemented the Pile IID comparison and added the controlled-exposure and lexical-rarity experiments. She also co-wrote the November draft, which established the structure and experimental framework of the final report.
 \item \textbf{Seunghyoun Byoun} organized the comparison of candidate papers and assessed their feasibility based on data and compute requirements. She reviewed the check-in draft and H1 results, flagged a figure issue, and advised on when to include H2 and whether the added controls were sufficient for the final report.
 \item \textbf{Kyungmin Yu} reproduced the original WikiMIA results and set up the evaluation pipeline, including the text-only baselines and year-masking runs. He prepared the check-in materials and initial November draft and reviewed the final revision.
 \item \textbf{Hyewoen Kim} added the matched-document length comparison and paired year-masking confidence intervals using saved scores. She revised the interpretation, checked references, documented the reproduction metrics, and prepared the final LaTeX and PDF files.
